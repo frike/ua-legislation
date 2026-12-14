@@ -1,0 +1,22 @@
+[
+  {
+    "dokid": 12934,
+    "nazva": "Конституція України",
+    "nreg": "254к/96-вр",
+    "orgnum": "254к/96-ВР",
+    "orgdat": 19960628,
+    "checked": "2026-12-14",
+    "source": "https://data.rada.gov.ua/laws/card/254%D0%BA/96-%D0%B2%D1%80.json",
+    "sha256": "c4ee96bbb5294f607a1f227900d9cd624bc1cdb89fc1e5880e7e24369da687f3"
+  },
+  {
+    "dokid": 23605,
+    "nazva": "Кодекс законів про працю України",
+    "nreg": "322-08",
+    "orgnum": "322-VIII",
+    "orgdat": 19711210,
+    "checked": "2026-12-14",
+    "source": "https://data.rada.gov.ua/laws/card/322-08.json",
+    "sha256": "1837ee3e1a74c8d42d9e3646bbe1d056ee02951e10071a6f7cbfcfe47223b64e"
+  }
+]

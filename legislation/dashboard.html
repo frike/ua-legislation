@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Законодавство України · Огляд даних</title>
+<style>
+:root{--ink:#122c42;--sub:#506578;--paper:#f5f6f7;--line:#dce3e8;--blue:#195bb5;--green:#067869;--gold:#ffcf54}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,nav,footer{max-width:1220px;margin:auto;padding-inline:36px}
+header{background:#102e47;color:white}
+header>div, .flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header>div{height:74px}
+.brand{font-size:18px;font-weight:650;letter-spacing:-.4px;display:flex;align-items:center;gap:13px}
+.mark{width:26px;height:26px;display:grid;align-content:space-between;transform:skewY(-12deg)}
+.mark i{height:5px;background:#a5ceff}.mark i:last-child{background:var(--gold)}
+header button{background:transparent;color:#e3eef9;border-color:#587083}
+nav{display:flex;gap:32px;overflow:auto;scrollbar-width:thin}
+.nav{background:white;border-bottom:1px solid var(--line)}
+nav button{padding:18px 0 15px;border:none;border-bottom:3px solid transparent;border-radius:0;color:var(--sub);white-space:nowrap;font-size:15px}
+nav button[aria-current]{color:var(--blue);border-color:var(--blue)}
+button,input,select{font:inherit;font-size:14px;background:white;border:1px solid #c8d3dd;border-radius:7px;padding:9px 13px;color:var(--ink)}
+button,select,summary{cursor:pointer}button{font-weight:600}
+button:disabled{opacity:.5;cursor:default}button:hover:enabled{color:var(--blue);background:#edf4fd}
+:focus-visible{outline:3px solid #df9221;outline-offset:3px}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,p{margin:0}h1{font-size:clamp(29px,3.8vw,44px);line-height:1.13;letter-spacing:-1.5px;font-weight:700}
+h2{font-size:19px;line-height:1.3;letter-spacing:-.35px}
+#date{margin:31px 0 7px;font:600 13px/1.5 ui-monospace,Menlo,monospace;color:var(--blue);letter-spacing:.03em}
+#lead{max-width:920px;margin:12px 0 24px;color:var(--sub);font-size:16px}
+.panel{border:1px solid var(--line);border-radius:13px;background:white;margin-bottom:20px;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding-block:22px}
+.metric{padding:0 24px;border-left:1px solid var(--line)}
+.metric:first-child{border:0}.value{display:block;font-size:34px;line-height:1.2;font-weight:650;letter-spacing:-1.2px;margin:5px 0 3px}
+.metric:first-child .value{color:var(--blue)}.metric>strong{font-size:14px}.small,small{font-size:13px;line-height:1.5;color:var(--sub)}
+.visual{padding:21px 24px}.visual p{margin-top:12px}
+.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.dot:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--blue);margin-right:7px}
+.dot.alt:before,.bar.alt{background:var(--green)}
+.plot{position:relative;display:grid;grid-template-columns:repeat(28,1fr);height:166px;margin:20px 0 23px 34px;border-bottom:1px solid #bbc9d3}
+.grid{position:absolute;width:100%;border-top:1px dashed var(--line);pointer-events:none}
+.grid span{position:absolute;right:calc(100% + 10px);transform:translateY(-56%);font-size:12px;color:var(--sub)}
+.day{display:flex;align-items:end;justify-content:center;gap:2px;position:relative}
+.day:hover,.day:focus{background:#edf3fa}.day:hover:after,.day:focus:after{content:attr(aria-label);position:absolute;top:3%;z-index:2;min-width:132px;padding:8px 11px;background:#102e47;color:white;border-radius:6px;white-space:pre-line;font-size:12px;line-height:1.6;pointer-events:none}
+.day:nth-child(-n+8):after{left:0}.day:nth-child(n+22):after{right:0}
+.bar{width:30%;max-width:14px;background:var(--blue);border-radius:3px 3px 0 0}.day small{position:absolute;top:103%;font-size:12px}
+.lines{display:grid;gap:10px;padding-top:16px}
+.line{display:grid;grid-template-columns:minmax(150px,34%) 1fr 74px;gap:15px;align-items:center;font-size:14px}
+.line b{text-align:right}.track{background:#edf1f5;border-radius:4px;overflow:hidden}
+.track i{display:block;height:12px;background:var(--blue)}
+.track.green i{background:var(--green)}
+.inspect{font-size:13px;color:var(--blue);background:#eff5ff;border:0;padding:5px 8px;margin-bottom:4px}
+blockquote{border-left:3px solid var(--blue);padding:11px 16px;margin:16px 0 0;background:#f4f8fc;font-size:16px;line-height:1.55}
+mark{background:#ffebb0;padding:1px 2px;color:inherit}
+.visual details{margin-top:14px}
+.tools{padding:20px 24px 16px}.tools .flex+.flex{margin-top:15px}
+fieldset{display:flex;flex-wrap:wrap;gap:8px;min-width:0;padding:0;border:none;margin:0}
+input[type=search]{width:305px;max-width:100%}select{max-width:100%}
+.download{background:var(--blue);color:white;border-color:var(--blue)}
+.scroller{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td{border-block:1px solid var(--line);padding:13px 15px;vertical-align:top}
+th{background:#f6f8fa;font-weight:600;color:#445b70;white-space:nowrap}
+th:first-child,td:first-child{padding-left:24px;width:43%}
+th:last-child,td:last-child{padding-right:24px}
+td:first-child>a{display:block;line-height:1.38;font-weight:550;margin-bottom:4px}
+td:not(:first-child){white-space:nowrap}td.text,td.wrap{white-space:normal;min-width:150px}
+tbody tr:hover{background:#fafcff}
+.tag{display:inline-block;background:#edf3fb;color:#22528a;border-radius:5px;padding:3px 8px;font-size:12px;font-weight:600}
+.tag.green{background:#e2f5ee;color:#076959}.tag.gray{background:#edf0f4;color:#415466}
+summary{font-weight:600;color:var(--blue);margin:7px 0 0}
+details small{display:block;margin:6px 0}
+.dates{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:13px;margin:8px 0}
+.paging{padding:15px 24px}.paging button{padding:6px 12px}
+.note,footer{font-size:13px;color:var(--sub)}
+footer{margin:28px auto;padding-block:20px;border-top:1px solid var(--line)}
+dialog{border:none;border-radius:14px;width:min(590px,94%);padding:26px;color:var(--ink)}
+dialog::backdrop{background:#102e4777}dialog p{margin-top:15px}dialog a{font-weight:600}
+@media(max-width:820px){
+main,header>div,nav,footer{padding-inline:18px}nav{gap:22px}
+.stats{grid-template-columns:1fr 1fr;padding:0}.metric{padding:16px}
+.metric:nth-child(3){border:0}.metric:nth-child(n+3){border-top:1px solid var(--line)}
+.metric>strong{font-size:13px}.value{font-size:28px}
+.tools,.visual,.paging{padding:16px}
+fieldset{width:100%}input[type=search],select{width:100%}
+.line{grid-template-columns:1fr 60px;gap:4px}.line .track{grid-row:2;grid-column:1/3}
+.plot{height:135px;margin-left:28px}.day{gap:1px}.bar{width:42%}
+.day small{font-size:10px}
+}
+@media(max-width:620px){
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0 6px}
+nav button{font-size:13px;padding:10px 0}
+.day:nth-child(8n+2) small{display:none}
+header>div{height:62px}.brand{font-size:15px;gap:9px}.mark{width:21px;height:21px}
+header button{font-size:12px;padding:7px 9px}#lead{font-size:14px}#date{margin-top:20px}
+table,tbody,tr,td{display:block}thead{display:none}
+tr{border-top:1px solid var(--line);padding:14px 16px}
+td,td:first-child,td:last-child{border:0;padding:3px 0;width:100%}
+td:not(:first-child){display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right}
+td:not(:first-child):before{content:attr(data-label);font-size:12px;color:var(--sub);text-align:left}
+.paging{border-top:1px solid var(--line)}.paging button{font-size:12px;padding:7px 9px}
+}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Законодавство України</div>
+<button id="info">Про дані</button></div></header>
+<div class="nav"><nav aria-label="Звіти">
+<button data-view="cases">Справи</button><button data-view="unmatched">Карта</button><button data-view="changes">Реєстр ВРУ</button><button data-view="missing">Пропуски</button><button data-view="archive">Архів 2015</button>
+<button data-view="editions">Редакції в Git</button><button data-view="references">Посилання</button>
+</nav></div>
+<main>
+<noscript>Для інтерактивного звіту потрібен JavaScript. Статичні таблиці розміщені в reports/data.</noscript>
+<div id="date"></div><h1 id="title"></h1><p id="lead"></p>
+<div class="panel stats" id="stats"></div>
+<section class="panel visual" id="chart"></section>
+<section class="panel">
+<div class="tools">
+<div class="flex"><h2 id="tableTitle"></h2><span id="count" aria-live="polite" class="small"></span></div>
+<div class="flex"><fieldset>
+<input type="search" id="search" placeholder="Назва, номер або дата…" aria-label="Пошук у таблиці">
+<select id="filter" aria-label="Група рядків"></select></fieldset>
+<button class="download" id="download">↓ CSV вибірки</button></div>
+</div>
+<div class="scroller"><table aria-labelledby="tableTitle"><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+<div class="paging flex"><button id="prev">← Назад</button><span class="small" id="page"></span><button id="next">Далі →</button></div>
+</section>
+<p class="note" id="note"></p>
+</main>
+<footer class="flex"><span>Неофіційний зріз відкритих даних Верховної Ради України</span>
+<a href="https://github.com/frike/ua-legislation/tree/revival/rada-pilot/reports" target="_blank" rel="noopener">Методика та файли на GitHub ↗</a></footer>
+<dialog id="about"><div class="flex"><h2>Джерела та межі звіту</h2><button id="close">Закрити</button></div>
+<p><a href="https://data.rada.gov.ua/open/data/doc-update" target="_blank" rel="noopener">Реєстр редакцій ВРУ ↗</a><br>
+Ключ рядка складається з номера документа nreg та коду редакції ed. Поле modified фіксує оновлення запису. Відмінність між двома файлами не пояснює причину зміни.</p>
+<p><a href="https://data.rada.gov.ua/open/data/doc" target="_blank" rel="noopener">Картки документів ВРУ ↗</a><br>
+Назви в таблицях взято з карток. Архів зіставлено за підписами, а Конституцію та КЗпП — за назвами та окремо перевіреними картками. Збіг дат не доводить тотожності тексту.</p>
+<p><a href="https://data.rada.gov.ua/open/data/laws-texts" target="_blank" rel="noopener">Тексти первинних законів ↗</a><br>
+Посилання включають примітки й історичні згадки. Звіт не визначає юридичних наслідків. Вебсторінки ВРУ можуть змінюватися після дати зрізу.</p>
+<p class="small" id="scope"></p></dialog>
+<script id="data" type="application/json">__PAYLOAD__</script>
+<script>
+"use strict";
+const db=JSON.parse(document.getElementById("data").textContent),s=db.stats,c=db.sources;
+const $=id=>document.getElementById(id);
+const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const day=d=>d.split("-").reverse().join(".");
+const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const href=(url,label)=>url.startsWith("https://data.rada.gov.ua/")?'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(label)+'</a>':esc(label);
+const tag=(text,color="")=>'<span class="tag '+color+'">'+esc(text)+'</span>';
+const stamp=val=>val?day(val.slice(0,10))+'<br><small>'+esc(val.slice(11))+'</small>':"—";
+const distinct=rows=>new Set(rows.map(r=>r.nreg||r.source||r.src)).size;
+const doc=r=>href(r.source,r.title||r.nreg)+'<small>'+esc(r.nreg)+' ↗</small>';
+const kind={added:"Нова пара",removed:"Зникла пара",time:"Лише час",date:"Дата оновлення"};
+const status={saved:"Є в Git",gap:"Немає в Git",later:"Пізніша дата",symbolic:"Умовна дата",extra:"Поза карткою"};
+const oldDates=r=>{
+  const link=d=>href(r.source+"/ed"+d.replaceAll("-",""),day(d));
+  return doc(r)+' · <small>№ '+esc(r.number)+'</small>'+
+    (r.archive_only_dates?'<small> · Лише в архіві '+esc(r.archive_only_dates)+'</small>':"")+
+    (+r.missing?'<details><summary>Дати поза архівом · '+r.missing+'</summary><div class="dates">'+r.missing_dates.split(" ").map(link).join("")+'</div></details>':"");
+};
+
+function timeline(){
+  const peak=Math.max(1,...db.daily.flatMap(r=>[+r.modified_pairs,+r.edition_pairs]));
+  const max=Math.ceil(peak/40)*40;
+  const grid=Array.from({length:5},(_,i)=>'<div class="grid" style="bottom:'+i*25+'%"><span>'+i*max/4+'</span></div>').join("");
+  const bars=db.daily.map((r,i)=>{
+    const label=day(r.day)+'\nОновлення · '+r.modified_pairs+'\nРедакції · '+r.edition_pairs;
+    return '<div class="day" role="img" tabindex="0" aria-label="'+esc(label)+'">'+
+      '<div class="bar" style="height:'+100*r.modified_pairs/max+'%"></div>'+
+      '<div class="bar alt" style="height:'+100*r.edition_pairs/max+'%"></div>'+
+      (i%4===0?'<small>'+day(r.day).slice(0,5)+'</small>':"")+'</div>';
+  }).join("");
+  return '<div class="flex"><h2>Дві дати одного запису</h2><div class="legend">'+
+    '<span class="dot">Дата оновлення</span><span class="dot alt">Дата редакції</span>'+
+    '<button id="daily">↓ CSV за днями</button></div></div><div class="plot">'+grid+bars+'</div>'+
+    '<p class="small">Розподіл пар у другому файлі за 28 днів. Сині стовпчики показують, коли оновили запис, зелені — якою датою позначено редакцію. Останній день неповний.</p>';
+}
+function breakdown(title,items,explanation,green=false){
+  const max=Math.max(1,...items.map(x=>+x[1]));
+  return '<h2>'+esc(title)+'</h2><div class="lines">'+items.map(([name,value])=>
+    '<div class="line"><span>'+esc(name)+'</span><div class="track '+(green?'green':'')+
+    '"><i style="width:'+100*value/max+'%"></i></div><b>'+fmt(value)+'</b></div>').join("")+
+    '</div><p class="small">'+esc(explanation)+'</p>';
+}
+const acts=[...new Map(db.editions.map(r=>[r.nreg,r])).values()];
+const known=new Map([...db.archive,...acts].map(r=>[r.nreg,r]));
+db.missing=db.missing.map(([nreg,edition,listed_by])=>{
+  const {dokid,title}=known.get(nreg);
+  const source="https://data.rada.gov.ua/laws/show/"+nreg.split("/").map(encodeURIComponent).join("/")+"/ed"+edition.replaceAll("-","");
+  return {dokid,nreg,title,edition,listed_by,source};
+});
+const periods=[["early","До 2015 включно"],["mid","2016–2020"],["recent","Від 2021"]];
+const period=r=>r.edition<"2016"?"early":r.edition<"2021"?"mid":"recent";
+const periodCounts=periods.map(([k,label])=>[label,db.missing.filter(r=>period(r)===k).length]);
+const listed={index:"Реєстр",card:"Картка",both:"Обидва"};
+
+const graph=db.graph;
+const decisions={confirmed:"Підтверджено",needs_review:"Відкрито для перевірки",dismissed:"Відхилено",resolved:"Усунено"};
+const countState=(...statuses)=>db.cases.filter(r=>statuses.includes(r.status)).length;
+function evidence(r){
+  if(!r)return '<h2>Справ немає</h2>';
+  const items=db.decisions[r.id]||[];
+  const previous=items.at(-1);
+  const title=esc(r.id)+" · "+esc(r.title)+" · ст. "+esc(r.article);
+  const timeline=items.map(e=>'<p class="small"><strong>'+day(e.on)+" · "+esc(decisions[e.status])+
+    '</strong> · '+esc(e.reviewer)+'</p><p>'+esc(e.note.replace(/\[([^\]]+)\]\([^)]+\)/g,"$1"))+
+    '</p><p class="small">'+href(e.source_url,"Джерело · "+day(e.source_edition))+" · "+
+    href(e.target_url,"Пов’язаний акт · "+day(e.target_edition))+'</p>').join("");
+  return '<div class="flex"><h2>'+title+'</h2>'+tag(r.label)+'</div>'+
+    '<p class="small">'+href(r.source,"Джерело · "+day(r.source_edition)+" ↗")+' &nbsp; / &nbsp; '+
+    href(r.target_url,r.target+' · '+day(r.target_edition)+' ↗')+'</p>'+
+    '<blockquote>'+(r.reference?esc(r.quote).replace(esc(r.reference),()=>'<mark>'+esc(r.reference)+'</mark>'):esc(r.quote||"У поточних даних немає збігу."))+'</blockquote>'+
+    '<p><b>'+day(r.event)+'</b> · У справі зафіксовано втрату чинності акта, на який веде посилання. '+
+    'Перехідні та спеціальні правила можуть впливати на його застосування.</p>'+
+    (previous?'<details><summary>Хронологія справи · '+items.length+'</summary>'+timeline+'</details>':"");
+}
+const inspectButton=r=>'<button class="inspect" data-id="'+esc(r.id)+'">'+esc(r.id)+' · Ст. '+esc(r.article)+' →</button><br>'+esc(r.title);
+const views={
+ cases:{
+  title:"Можливі неузгодженості",date:"Справи за редакціями · "+s.watched+" актів у дзеркалі",
+  lead:"Яка норма містить посилання, що змінилося в іншому акті та чи перевірено наслідки? Виберіть номер справи в таблиці, щоб побачити цитату й історію рішень.",
+  metrics:[["На перевірці",countState("needs_review","reopened","absent","untracked"),"Включно з повторною перевіркою"],["Підтверджено",countState("confirmed"),"Є оцінка рецензента"],["Усунено",countState("resolved"),"Є посилання на зміну"],["Відхилено",countState("dismissed"),"Зафіксовано пояснення"]],
+  chart:()=>evidence(db.cases[0]),table:"Реєстр справ",
+  filters:[["","Усі стани"],["open","На перевірці"],["confirmed","Підтверджені"],["resolved","Усунені"],["dismissed","Відхилені"]],
+  match:(r,k)=>k==="open"?!["confirmed","resolved","dismissed"].includes(r.status):r.status===k,
+  columns:["Справа й документ","Редакція джерела","Пов’язаний акт","Стан"],
+  row:r=>[inspectButton(r),href(r.source,day(r.source_edition)),href(r.target_url,r.target),tag(r.label,r.status==="resolved"?"green":"")],
+  note:"Перевіряємо конкретні згадки акта, який втратив чинність. Нові дані з будь-якого боку посилання можуть повернути справу на перевірку. Зникнення збігу не закриває її автоматично."
+ },
+ unmatched:{
+  title:"Карта зв’язків ВРУ",date:"Зв’язки · "+day(c.links.date)+"  /  Картки · "+day(c.catalogue.date),
+  lead:"Зв’язки взято з повного файлу ВРУ. Рядки у двох напрямках можуть описувати ту саму пару. Таблиця показує лише ті рядки, де для одного з ідентифікаторів не знайдено картки.",
+  metrics:[["Картки",graph.document,"У завантаженому каталозі"],["Зі зв’язками",graph.connected,"Принаймні один рядок"],["Рядки зв’язків",graph.relation,"Збережено коди typ і vid"],["Без пари карток",db.unmatched.length,"Різні дати зрізів"]],
+  chart:()=>breakdown("Зв’язки та оновлення",[[ "Документи зі змінами в реєстрі",s.changed_docs],["Пов’язані з ними документи",graph.related_documents]],"Друга група охоплює сусідів на відстані одного зв’язку. Групи можуть перетинатись. Кожен документ пораховано один раз у межах групи."),
+  table:"Зв’язки з відсутньою карткою",filters:[["","Усі рядки"],["src","Немає картки from"],["dst","Немає картки to"]],
+  match:(r,k)=>!r[k+"_nreg"],
+  columns:["Номер документа from","ID from","ID to","Код typ","Код vid"],
+  row:r=>[r.src_nreg?href("https://data.rada.gov.ua/laws/show/"+encodeURI(r.src_nreg),r.src_nreg):"—",r.src,r.dst,esc(r.typ),r.vid],
+  note:"Відсутня картка означає розбіжність між двома файлами. Це не свідчить про помилку в законі. Повна карта доступна через локальну базу SQLite."
+ },
+ changes:{
+  title:"Зміни в реєстрі редакцій",date:day(c.previous.date)+" → "+day(c.index.date),
+  lead:"У другому зрізі ВРУ — "+fmt(s.pairs)+" пар «документ і код редакції» для "+fmt(s.documents)+" документів. Тут можна побачити, які пари з’явилися та де змінилося поле оновлення.",
+  metrics:[["Нові пари",s.added,"У "+s.added_docs+" документах"],["Зниклі пари",s.removed,"Були лише в першому файлі"],["Інша дата оновлення",s.date,"Той самий код редакції"],["Змінився лише час",s.time,"У межах тієї самої доби"]],
+  chart:timeline,table:"Відмінності між файлами",
+  filters:[["","Усі відмінності"],["added","Нові пари"],["newdoc","Нові в реєстрі документи"],["date","Інша дата оновлення"],["time","Змінився лише час"],["removed","Зниклі пари"]],
+  match:(r,k)=>k==="newdoc"?r.in_previous_index==="0":r.kind===k,
+  columns:["Документ ВРУ","Редакція","Зміна","Було","Стало"],
+  row:r=>[doc(r),r.edition?day(r.edition):esc(r.ed),tag(kind[r.kind],r.kind==="added"?"green":r.kind==="time"?"gray":""),stamp(r.before),stamp(r.after)],
+  note:"У "+s.earlier+" пар позначка часу стала ранішою. Різниця в часі не доводить зміни тексту. Із "+s.added_docs+" документів з новими парами "+s.new_docs+" не було в першому файлі."
+ },
+ missing:{
+  title:"Яких дат бракує в обох історіях",date:"Архів 2015 + Git · реєстр від "+day(c.index.date),
+  lead:"Один рядок відповідає одному акту й даті редакції. Ми об’єднали переліки відсутніх дат і виключили всі пари, які вже є хоча б в одній історії Git.",
+  metrics:[["Відсутні дати",s.missing,"Унікальні пари актів і дат"],["Акти з пропусками",s.missing_docs,"Із "+s.union_docs+" зіставлених актів"],["До 2015 включно",periodCounts[0][1],"За датою редакції"],["Від 2016 року",s.missing-periodCounts[0][1],"За датою редакції"]],
+  chart:()=>breakdown("Розподіл відсутніх дат за періодами",periodCounts,"Періоди різні за тривалістю. Показано кількість пар за весь період.",true),
+  table:"Дати поза Git",filters:[["","Усі періоди"],...periods],
+  match:(r,k)=>period(r)===k,
+  columns:["Документ","Дата редакції","Джерело переліку","Картка ВРУ"],
+  row:r=>[doc(r),day(r.edition),tag(listed[r.listed_by]),href(r.source.replace("/show/","/card/").replace(/\/ed\d+$/,".json"),r.dokid+" ↗")],
+  note:"Стовпець джерела показує, з якого порівняння надійшла дата. Перехід за назвою запитує датовану редакцію у ВРУ. Доступність кожного тексту окремо не перевіряли."
+ },
+ archive:{
+  title:"Архів 2015 року",date:"Історія Git · реєстр від "+day(c.index.date),
+  lead:"Дати із заголовків початкових комітів зіставлено з реєстром ВРУ для тих самих документів. Розгорніть рядок, щоб переглянути відсутні в архіві дати та перейти до редакцій.",
+  metrics:[["Тексти архіву",s.archive_docs,"Зіставлено з картками"],["Спільні дати",s.overlap,"Із "+fmt(s.archive_total)+" архівних дат"],["Лише у ВРУ",s.archive_missing,"Актів з додатковими датами · "+s.archive_incomplete],["З них пізніших",s.archive_newer,"Після останньої дати акта в архіві"]],
+  chart:()=>breakdown("Дати ВРУ поза архівом · п’ять найбільших значень",db.archive.slice(0,5).map(r=>[r.title,r.missing]),"Ураховано календарні дати до зрізу включно. Пізніші, умовні й розширені коди винесено в окрему колонку CSV."),
+  table:"Зіставлення текстів",filters:[["","Усі документи"],["gaps","Є дати лише у ВРУ"],["inside","Є пропуски в межах періоду"],["old","Є дати лише в архіві"],["equal","Немає пропущених дат"]],
+  match:(r,k)=>({gaps:+r.missing>0,inside:+r.missing>+r.newer,old:+r.archive_only>0,equal:+r.missing===0})[k],
+  columns:["Документ","Дат у Git","Спільних","Лише у ВРУ","З них пізніших"],
+  row:r=>[oldDates(r),r.archived,r.overlap,tag(r.missing),r.newer],
+  note:"Збіг дат не доводить ідентичності текстів. Порівняння стосується лише первісного імпорту. Архів та нове дзеркало Git мають спільні дати."
+ },
+ editions:{
+  title:"Редакції в Git",date:"Картки ВРУ · "+day(c.cards.split("/").pop().slice(0,10)),
+  lead:"Поточні дати в Git і картках ВРУ збіглися для "+s.current+" з "+s.watched+" актів. Порівняння охоплює перевірені за SHA-256 тексти в новому дзеркалі.",
+  metrics:[["Збережено",s.saved,"Із "+(s.saved+s.gaps)+" дат до поточних включно"],["Немає в Git",s.gaps,"Серед цих самих дат"],["Пізніші дати",s.later,"Після поточної редакції"],["Умовні позначки",s.symbolic,"Записи з роком 3000"]],
+  chart:()=>breakdown("Скільки дат бракує за кожним актом",acts.map(a=>[a.number==="4196-IX"?"№ "+a.number:a.title,db.editions.filter(r=>r.nreg===a.nreg&&r.status==="gap").length]),"Для кожного акта межа — дата поточної редакції з його картки. Умовні дати не входять до пропусків."),
+  table:"Дати редакцій",filters:[["","Усі стани"],...Object.entries(status).filter(([k])=>db.editions.some(r=>r.status===k))],
+  match:(r,k)=>r.status===k,columns:["Документ","Дата в картці","Стан","Поточна у ВРУ","Поточна в Git"],
+  row:r=>[doc(r)+' · <small>№ '+esc(r.number)+'</small>',r.status==="symbolic"?esc(r.edition):day(r.edition),tag(status[r.status],r.status==="saved"?"green":r.status==="gap"?"":"gray"),day(r.current),day(r.git_edition)],
+  note:"Дати з картки можуть передувати набранню чинності. Для пізніших і умовних дат посилання веде на картку. Історичний текст за адресою ВРУ може бути недоступний."
+ },
+ references:{
+  title:"Посилання на Господарський кодекс",date:"HTML ВРУ · "+day(c.texts.date),
+  lead:"У "+fmt(s.corpus)+" документах перевірено посилання на 436-15 та п’ять форм повної назви Кодексу. Сам Кодекс виключено. Група пошуку визначається для всього документа.",
+  metrics:[["Документи з посиланням",s.linked_docs,"Без повторного підрахунку"],["Усі посилання",s.links,"Окремі елементи HTML"],["Без повної назви",s.only,"Документів із посиланням"],["З точним якорем",s.anchored,"Із "+s.links+" посилань"]],
+  chart:()=>breakdown("Як знаходяться документи",[[ "Посилання й повна назва",s.linked_docs-s.only],["Лише посилання",s.only]],"Збіг у тексті може бути в іншому абзаці. Назва в таблиці — текст, видимий на самому посиланні.",true),
+  table:"Місця в документах",filters:[["","Усі посилання"],["link_only","Лише посилання"],["both","Посилання й назва"],["none","Без якоря"]],
+  match:(r,k)=>k==="none"?!r.anchor:r.signal===k,
+  columns:["Документ","Текст посилання","Група документа","№ у тексті","Якір"],
+  row:r=>[doc(r),esc(r.label)||"—",tag(r.signal==="both"?"Є назва":"Лише посилання"),r.ordinal,esc(r.anchor)||"—"],
+  note:"Порядковий номер рахує лише посилання на 436-15 у цьому документі. Без якоря відкривається весь файл. У вибірці є історичні згадки, примітки та посилання в нормі про втрату чинності."
+ }
+};
+
+let view,filtered,page;
+const size=12;
+function table(){
+  const cfg=views[view];
+  const pages=Math.max(1,Math.ceil(filtered.length/size));
+  $("count").textContent="Рядків · "+fmt(filtered.length)+"   /   Документів · "+fmt(distinct(filtered));
+  $("page").textContent=filtered.length?(page+1)+" з "+pages:"Немає збігів";
+  $("prev").disabled=page===0;
+  $("next").disabled=page>=pages-1;
+  $("download").disabled=!filtered.length;
+  $("rows").innerHTML=filtered.slice(page*size,(page+1)*size).map(r=>'<tr>'+
+    cfg.row(r).map((cell,i)=>'<td data-label="'+cfg.columns[i]+'"'+((i===1&&view==="references")||(i>=2&&view==="cases")?' class="text"':'')+'>'+cell+'</td>').join("")+'</tr>').join("");
+}
+function filter(){
+  page=0;
+  const query=$("search").value.trim().toLowerCase();
+  const key=$("filter").value;
+  filtered=db[view].filter(r=>(!key||views[view].match(r,key))&&(!query||
+    Object.entries(r).some(([field,val])=>!["source","card"].includes(field)&&
+      (val.toLowerCase().includes(query)||(/^\d{4}-\d\d-\d\d/.test(val)&&day(val.slice(0,10)).includes(query))))));
+  if(view==="cases")$("chart").innerHTML=evidence(filtered[0]);
+  table();
+}
+function selectView(name){
+  view=name;
+  document.querySelectorAll("nav button").forEach(button=>{
+    if(button.dataset.view===view)button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  });
+  const cfg=views[view];
+  for(const field of ["date","title","lead","note"])$(field).textContent=cfg[field];
+  $("tableTitle").textContent=cfg.table;
+  $("stats").innerHTML=cfg.metrics.map(([label,value,description])=>
+    '<div class="metric"><strong>'+esc(label)+'</strong><span class="value">'+fmt(value)+'</span><span class="small">'+esc(description)+'</span></div>').join("");
+  $("chart").innerHTML=cfg.chart();
+  if($("daily"))$("daily").onclick=()=>download("daily",db.daily);
+  $("head").innerHTML="<tr>"+cfg.columns.map(t=>'<th scope="col">'+t+'</th>').join("")+"</tr>";
+  $("filter").replaceChildren(...cfg.filters.map(([k,label])=>new Option(label,k)));
+  $("search").value="";
+  filter();
+}
+function download(name,rows){
+  if(!rows.length)return;
+  const csvCell=value=>'"'+String(value).replaceAll('"','""')+'"';
+  const fields=Object.keys(rows[0]);
+  const text=[fields,...rows.map(r=>fields.map(k=>r[k]))].map(row=>row.map(csvCell).join(",")).join("\r\n");
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob(["\ufeff",text,"\r\n"],{type:"text/csv;charset=utf-8"}));
+  link.download="ua-"+name+"-"+(name==="references"?c.texts.date:c.index.date)+".csv";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+$("scope").textContent="Карта · "+c.links.date+"  /  Реєстр · "+c.previous.date+" → "+c.index.date+"  /  Картки · "+c.catalogue.date+
+  "  /  HTML · "+c.texts.date+"  /  Git · "+c.mirror.slice(0,8);
+$("info").onclick=()=>$("about").showModal();
+$("close").onclick=()=>$("about").close();
+$("prev").onclick=()=>{page--;table();$("tableTitle").scrollIntoView({block:"start"});};
+$("next").onclick=()=>{page++;table();$("tableTitle").scrollIntoView({block:"start"});};
+$("download").onclick=()=>download(view,filtered);
+$("search").oninput=filter;
+$("filter").onchange=filter;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>selectView(b.dataset.view));
+$("rows").onclick=e=>{
+  const button=e.target.closest(".inspect");
+  if(!button)return;
+  $("chart").innerHTML=evidence(db.cases.find(r=>r.id===button.dataset.id));
+  $("chart").scrollIntoView({block:"start"});
+};
+selectView("cases");
+</script>
+</body>
+</html>

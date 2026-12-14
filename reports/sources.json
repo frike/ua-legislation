@@ -1,0 +1,10 @@
+{
+  "previous": {"date": "2026-12-10", "file": "doc-update-20261210.txt", "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/doc-update.txt.5"},
+  "index": {"date": "2026-12-13", "file": "doc-update.zip", "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/doc-update.zip"},
+  "catalogue": {"date": "2026-12-13", "file": "doc.txt", "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/doc.txt"},
+  "links": {"date": "2026-12-11", "file": "links-csv.zip", "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/links-csv.zip"},
+  "texts": {"date": "2026-12-11", "file": "primary-texts.zip", "benchmark": "docs/evidence/benchmark-2026-12-11.json"},
+  "cards": "docs/evidence/2026-12-14-pilot.json",
+  "mirror": "663f27f47a12dc666784790a7f43accc1d60cf30",
+  "archive": "3a256ceeca724465c2b16d531fc48fa3f458f3a0"
+}

@@ -1,0 +1,64 @@
+{
+  "sources": {
+    "previous": {
+      "date": "2026-12-10",
+      "file": "doc-update-20261210.txt",
+      "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/doc-update.txt.5"
+    },
+    "index": {
+      "date": "2026-12-13",
+      "file": "doc-update.zip",
+      "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/doc-update.zip"
+    },
+    "catalogue": {
+      "date": "2026-12-13",
+      "file": "doc.txt",
+      "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/doc.txt"
+    },
+    "links": {
+      "date": "2026-12-11",
+      "file": "links-csv.zip",
+      "url": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/links-csv.zip"
+    },
+    "texts": {
+      "date": "2026-12-11",
+      "file": "primary-texts.zip",
+      "benchmark": "docs/evidence/benchmark-2026-12-11.json"
+    },
+    "cards": "docs/evidence/2026-12-14-pilot.json",
+    "mirror": "663f27f47a12dc666784790a7f43accc1d60cf30",
+    "archive": "3a256ceeca724465c2b16d531fc48fa3f458f3a0"
+  },
+  "sha256": {
+    "catalogue": "f649d46e5e1afff38c9db135d1a4a47d2d1e1ee07273c0cac659fc7a410688ed",
+    "previous": "cdcc87cbce41ee959c1cd96919674da329ee0a143d4c2f3f7486e8cda852ba25",
+    "index": "a126e4cf58f876da8742f7f233be4fc6573242cbb9e78acbe436ff5d191c7b70",
+    "texts": "1fec718a0a3813c915d38a0c70ddf59980b33704568f37bf23e04353fa30b869"
+  },
+  "counts": {
+    "previous": {
+      "pairs": 455408,
+      "documents": 296317,
+      "extended": 260,
+      "symbolic": 513,
+      "latest_modified": "2026-12-10T16:30:14"
+    },
+    "index": {
+      "pairs": 455462,
+      "documents": 296340,
+      "extended": 260,
+      "symbolic": 513,
+      "latest_modified": "2026-12-13T05:05:09"
+    },
+    "unmatched_nreg": 0
+  },
+  "tables": {
+    "changes": "fc423100aa15cd5b86081f5c330676d7302a8d49253133cd92f6c0f8c751f230",
+    "daily": "eef2c2118868b1d75de9dfa21b54b8587314988e47dda7500c35230885574630",
+    "archive": "9909f6baa5f5b8f4c601eda9740e92535638b8ed280b06fc444a942aad511ecd",
+    "references": "7ddbd3a04f8f49b01b4e18d1ba5197c265fc108f2025d7938d039873884e32ff",
+    "editions": "71bcd58432c35055bd2a6357467bf52e1ffcf862201cf18ed5c2f418be7af554",
+    "missing": "bc757dac95c97426f0b39e6e9a7a2002abc037163fa1b7628c036788e4b37880",
+    "cases": "74060f1d2faf479f6425585227cdb6badc62a316e917ce3a06eb7a7b09bb6371"
+  }
+}

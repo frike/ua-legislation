@@ -1,0 +1,112 @@
+{
+  "document": 296340,
+  "relation": 1420794,
+  "edition": 455462,
+  "event": 877,
+  "connected": 209273,
+  "codes": {
+    "p": 711728,
+    "z": 709066
+  },
+  "inputs": [
+    {
+      "name": "catalogue",
+      "published": "2026-12-13",
+      "sha256": "f649d46e5e1afff38c9db135d1a4a47d2d1e1ee07273c0cac659fc7a410688ed"
+    },
+    {
+      "name": "links",
+      "published": "2026-12-11",
+      "sha256": "00d1a6ef59b592f8d722134471ef4e5e2c11a7f2e8a3374ce8b4bfbec5738c8e"
+    }
+  ],
+  "history": [
+    {
+      "observed": "2026-12-10",
+      "sha256": "cdcc87cbce41ee959c1cd96919674da329ee0a143d4c2f3f7486e8cda852ba25",
+      "pairs": 455408,
+      "changes": 0
+    },
+    {
+      "observed": "2026-12-13",
+      "sha256": "a126e4cf58f876da8742f7f233be4fc6573242cbb9e78acbe436ff5d191c7b70",
+      "pairs": 455462,
+      "changes": 877
+    }
+  ],
+  "unmatched": [
+    {
+      "src": 17523,
+      "dst": 50018,
+      "typ": "p",
+      "vid": 6,
+      "src_nreg": "140-95-п",
+      "dst_nreg": null
+    },
+    {
+      "src": 19024,
+      "dst": 50018,
+      "typ": "p",
+      "vid": 6,
+      "src_nreg": "486-94-п",
+      "dst_nreg": null
+    },
+    {
+      "src": 154345,
+      "dst": 50018,
+      "typ": "p",
+      "vid": 6,
+      "src_nreg": "53-96-р",
+      "dst_nreg": null
+    },
+    {
+      "src": 161027,
+      "dst": 140100,
+      "typ": "p",
+      "vid": 6,
+      "src_nreg": "n0310700-02",
+      "dst_nreg": null
+    },
+    {
+      "src": 202029,
+      "dst": 21971,
+      "typ": "p",
+      "vid": 6,
+      "src_nreg": "v1186600-05",
+      "dst_nreg": null
+    },
+    {
+      "src": 260680,
+      "dst": 21971,
+      "typ": "p",
+      "vid": 6,
+      "src_nreg": "v_211600-08",
+      "dst_nreg": null
+    },
+    {
+      "src": 294403,
+      "dst": 15236,
+      "typ": "p",
+      "vid": 6,
+      "src_nreg": "v3504600-08",
+      "dst_nreg": null
+    },
+    {
+      "src": 298461,
+      "dst": 50018,
+      "typ": "p",
+      "vid": 6,
+      "src_nreg": "950_020",
+      "dst_nreg": null
+    },
+    {
+      "src": 351370,
+      "dst": 351371,
+      "typ": "p",
+      "vid": 6,
+      "src_nreg": "3245-17",
+      "dst_nreg": null
+    }
+  ],
+  "related_documents": 7958
+}

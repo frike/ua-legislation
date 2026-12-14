@@ -9,7 +9,7 @@ from urllib.parse import quote
 from .rada import API, Client, digest, iso, validate_watchlist
 from .replay import git
 
-BASELINE = Path("docs/evidence/2026-12-14.json")
+BASELINE = Path("docs/evidence/2026-12-14-pilot.json")
 
 
 def catalogue(card):
@@ -27,10 +27,11 @@ def catalogue(card):
     }
 
 
-def stored_dates(item):
+def stored_dates(item, revision="HEAD"):
     path = f"acts/{item['dokid']}/"
     dates = set()
-    for commit in git("log", "--diff-filter=AM", "--format=%H", "--", path + "edition.json").decode().splitlines():
+    commits = git("log", "--diff-filter=AM", "--format=%H", revision, "--", path + "edition.json")
+    for commit in commits.decode().splitlines():
         prefix = f"{commit}:{path}"
         meta = json.loads(git("show", prefix + "edition.json"))
         if (meta["dokid"], meta["nreg"]) != (item["dokid"], item["nreg"]):
