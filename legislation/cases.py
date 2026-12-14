@@ -7,6 +7,7 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from .categories import add_namesakes, classify
 from .checks import scan
 from .rada import digest, validate_watchlist
 
@@ -121,7 +122,8 @@ def catalogue(root, acts, hits, scope="watch"):
         rows.append(dict(id=name, key=key, scope=scope, status=status, label=STATUS[status],
                          article=article, event=event, source_id=int(src), target_id=int(dst),
                          source=a.meta["title"] if a else src, target=b.meta["title"] if b else dst,
-                         basis=b.meta["basis"] if b else [], current=facts, history=history))
+                         basis=b.meta["basis"] if b else [], classification=classify(facts, history),
+                         namesakes=[], current=facts, history=history))
     return sorted(rows, key=lambda row: row["id"])
 
 
@@ -147,6 +149,7 @@ def combined(root, watch, pilot, hits):
                     and facts["target_edition"] == hit.target.meta["edition"] and facts["matched"]):
                 facts["anchor"] = hit.anchor
     result = sorted(rows.values(), key=lambda r: (not r["history"], r["source"], r["article"], r["id"]))
+    add_namesakes(result, acts)
     if len({r["id"] for r in result}) != len(result):
         raise ValueError("Nonunique finding ID")
     return result, outputs

@@ -120,7 +120,11 @@ td:not(:first-child):before{content:attr(data-label);font-size:12px;color:var(--
 <div class="flex"><h2 id="tableTitle"></h2><span id="count" aria-live="polite" class="small"></span></div>
 <div class="flex"><fieldset>
 <input type="search" id="search" placeholder="Назва, номер або дата…" aria-label="Пошук у таблиці">
-<select id="filter" aria-label="Група рядків"></select></fieldset>
+<select id="filter" aria-label="Група рядків"></select>
+<select id="category" aria-label="Тип посилання"></select>
+<select id="namesake" aria-label="Однойменні акти"><option value="">Усі назви</option>
+<option value="yes">Є однойменний чинний акт</option>
+<option value="no">У корпусі не знайдено однойменного</option></select></fieldset>
 <button class="download" id="download">↓ CSV вибірки</button></div>
 </div>
 <div class="scroller"><table aria-labelledby="tableTitle"><thead id="head"></thead><tbody id="rows"></tbody></table></div>
@@ -198,6 +202,9 @@ const listed={index:"Реєстр",card:"Картка",both:"Обидва"};
 const graph=db.graph;
 const decisions={confirmed:"Підтверджено",needs_review:"Відкрито для перевірки",dismissed:"Відхилено",resolved:"Усунено"};
 const countState=(...statuses)=>db.cases.filter(r=>statuses.includes(r.status)).length;
+const categories=new Map(db.cases.map(r=>[r.category,r.category_label]));
+$("category").replaceChildren(new Option("Усі типи посилань",""),...[...categories].map(([key,title])=>
+  new Option(title+" · "+db.cases.filter(r=>r.category===key).length,key)));
 function evidence(r){
   if(!r)return '<h2>Справ немає</h2>';
   const items=db.decisions[r.id]||[];
@@ -211,6 +218,11 @@ function evidence(r){
     '<p class="small">'+href(r.source,"Джерело · "+day(r.source_edition)+" ↗")+' &nbsp; / &nbsp; '+
     href(r.target_url,r.target+' · '+day(r.target_edition)+' ↗')+'</p>'+
     '<blockquote>'+(r.reference?esc(r.quote).replace(esc(r.reference),()=>'<mark>'+esc(r.reference)+'</mark>'):esc(r.quote||"У поточних даних немає збігу."))+'</blockquote>'+
+    '<p><b>'+esc(r.category_label)+'</b> · автоматичний розбір '+(r.category_origin==="history"?"попереднього ":"")+
+    'уривка'+(r.category_cue?'. Ознака — «'+esc(r.category_cue)+'»':"")+'</p>'+
+    (r.namesakes?'<p>Інший чинний акт з такою ж назвою у корпусі ВРУ — '+
+      r.namesakes.split(" ").map(n=>href("https://data.rada.gov.ua/laws/show/"+encodeURI(n),n+" ↗")).join(", ")+
+      '. Сам збіг назв не встановлює заміни акта.</p>':"")+
     '<p>Акт «'+esc(r.target)+'» <b>втратив чинність '+day(r.event)+'</b>. '+
     (r.source_edition?'Редакцію документа з посиланням датовано '+day(r.source_edition)+
     (r.source_edition<r.event?', до втрати чинності згаданим актом. ':r.source_edition>r.event?', після втрати чинності згаданим актом. ':', у день втрати чинності згаданим актом. '):"")+
@@ -219,7 +231,7 @@ function evidence(r){
       r.basis.split(" ").map(n=>href("https://data.rada.gov.ua/laws/show/"+encodeURI(n),n+" ↗")).join(", ")+'</p>':"")+
     (previous?'<details><summary>Хронологія справи · '+items.length+'</summary>'+timeline+'</details>':"");
 }
-const inspectButton=r=>'<button class="inspect" data-id="'+esc(r.id)+'">'+esc(r.id)+' · Ст. '+esc(r.article)+' →</button><br>'+esc(r.title);
+const inspectButton=r=>'<button class="inspect" data-id="'+esc(r.id)+'">'+esc(r.id)+' · Ст. '+esc(r.article)+' →</button><br>'+esc(r.title)+'<small>'+esc(r.category_label)+'</small>';
 const views={
  cases:{
   title:"Можливі неузгодженості",date:"Текстів · "+fmt(s.primary)+"  /  Джерел · "+s.case_docs+"  /  Пов’язаних актів · "+s.case_targets,
@@ -316,7 +328,9 @@ function filter(){
   page=0;
   const query=$("search").value.trim().toLowerCase();
   const key=$("filter").value;
-  filtered=db[view].filter(r=>(!key||views[view].match(r,key))&&(!query||
+  const category=$("category").value, namesake=$("namesake").value;
+  filtered=db[view].filter(r=>(view!=="cases"||((!category||category===r.category)&&
+    (!namesake||Boolean(r.namesakes)===(namesake==="yes"))))&&(!key||views[view].match(r,key))&&(!query||
     Object.entries(r).some(([field,val])=>!["source","card"].includes(field)&&
       (String(val).toLowerCase().includes(query)||(/^\d{4}-\d\d-\d\d/.test(val)&&day(val.slice(0,10)).includes(query))))));
   if(view==="cases")$("chart").innerHTML=evidence(filtered[0]);
@@ -337,6 +351,10 @@ function selectView(name){
   if($("daily"))$("daily").onclick=()=>download("daily",db.daily);
   $("head").innerHTML="<tr>"+cfg.columns.map(t=>'<th scope="col">'+t+'</th>').join("")+"</tr>";
   $("filter").replaceChildren(...cfg.filters.map(([k,label])=>new Option(label,k)));
+  for(const field of ["category","namesake"]){
+    $(field).hidden=view!=="cases";
+    $(field).value="";
+  }
   $("search").value="";
   filter();
 }
@@ -360,6 +378,8 @@ $("next").onclick=()=>{page++;table();$("tableTitle").scrollIntoView({block:"sta
 $("download").onclick=()=>download(view,filtered);
 $("search").oninput=filter;
 $("filter").onchange=filter;
+$("category").onchange=filter;
+$("namesake").onchange=filter;
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>selectView(b.dataset.view));
 $("rows").onclick=e=>{
   const button=e.target.closest(".inspect");

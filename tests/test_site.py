@@ -35,10 +35,11 @@ class SiteTests(unittest.TestCase):
             self.db.execute("DELETE FROM finding")
 
     def test_groups_filters_and_full_csv(self):
-        for by in ("doc", "target"):
+        for by in ("doc", "target", "category"):
             self.assertEqual(sum(r["n"] for r in library.groups(self.db, {}, by)), len(self.cases))
             self.assertIn('class="group"', site.route(self.db, "/?group=" + by))
-        for name, mode in (("queue", ("automatic", "registered")), ("period", ("before", "on", "after"))):
+        for name, mode in (("queue", ("automatic", "registered")), ("namesake", ("yes", "no")),
+                           ("period", ("before", "on", "after"))):
             total = 0
             for value in mode:
                 expected = library.counts(self.db, {name: value})[0]
@@ -50,12 +51,48 @@ class SiteTests(unittest.TestCase):
                     for row in rows:
                         edition, day = row["source_edition"], row["event"]
                         self.assertEqual(value, "before" if edition < day else "after" if edition > day else "on")
-            self.assertEqual(total, len(self.cases) if name == "queue" else sum(bool(r["current"]) for r in self.cases))
+            self.assertEqual(total, sum(bool(r["current"]) for r in self.cases) if name == "period" else len(self.cases))
         case = self.cases[0]
         params = dict(q=case["id"].lower(), status=case["status"], article=case["article"],
                       doc=case["source_id"], target=case["target_id"])
         self.assertEqual([r["id"] for r in library.findings(self.db, params)], [case["id"]])
         self.assertEqual(library.counts(self.db, dict(params, article="9999999"))[0], 0)
+
+    def test_category_filters_preserve_rows_and_evidence(self):
+        all_ids = set()
+        for group in library.groups(self.db, {}, "category"):
+            query = urlencode({"category": group["id"]})
+            data = site.route(self.db, "/cases.csv?" + query)
+            rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
+            self.assertEqual(len(rows), group["n"])
+            for row in rows:
+                self.assertEqual(row["category_label"], group["title"])
+                self.assertEqual(row["category"], group["id"])
+                self.assertNotIn(row["id"], all_ids)
+                all_ids.add(row["id"])
+                if row["category_origin"] == "current":
+                    self.assertIn(row["category_cue"], row["quote"])
+        self.assertEqual(all_ids, {r["id"] for r in self.cases})
+        params = dict(namesake="yes", period="after")
+        for g in library.groups(self.db, params, "category"):
+            page = site.route(self.db, "/?" + urlencode(dict(params, category=g["id"])))
+            self.assertIn("namesake=yes", page)
+            rows = list(library.findings(self.db, dict(params, category=g["id"]), export=True))
+            self.assertEqual(len(rows), g["n"])
+            self.assertTrue(all(r["namesakes"] and r["current"]["source_edition"] > r["event"] for r in rows))
+        self.assertEqual(library.counts(self.db, dict(category="' OR 1=1"))[0], 0)
+
+    def test_excluded_permalinks_are_explained_separately(self):
+        audit = json.loads(Path("findings/exclusions.json").read_bytes())
+        listed = site.route(self.db, "/excluded")
+        for old in audit["items"]:
+            self.assertIn(old["id"], listed)
+            if old["key"] not in {r["key"] for r in self.cases}:
+                page = site.route(self.db, "/case/" + old["id"])
+                self.assertIn("Виправлення розбору", page)
+                self.assertIn(audit["revision"], page)
+                self.assertIn("#L" + str(old["line"]), page)
+                self.assertEqual(library.counts(self.db, {"q": old["id"]})[0], 0)
 
     def test_plain_language_dates_and_permalinks(self):
         detail = site.route(self.db, "/case/UA-0005")

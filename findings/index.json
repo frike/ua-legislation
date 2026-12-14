@@ -14,6 +14,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "7fc735212c97f3e5e82000f7fb7e856e466e689e75519fb50cd51b7a92e1ef46",
       "matched": true,
@@ -64,6 +71,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "укладається",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "e5af2d6d7cda657f14e0f8a0b8465054ec39f51b4d6bf58f16981542485e87e8",
       "matched": true,
@@ -114,6 +128,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "ґрунтується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "8ca4719e7aa01ea01b3bc9680c359f79d7ec24eb6a11c875de8c7756d5aa79e0",
       "matched": true,
@@ -164,6 +185,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "Права та обов'язки",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "dba0ed09a4834efb7856fdefaf984b8aa4cf9a4bf24f9cb9db13c5ac6a246d33",
       "matched": true,
@@ -214,6 +242,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "укладається",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "36f356dc22c93530d04f1932dcdf5a23765a58eea5fa74c3d83493dae0010b20",
       "matched": true,
@@ -264,6 +299,13 @@
     "basis": [
       "4510-20"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "мають право",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "308f87781de5556e9f088e231869861118018edffa09ba3517a683d4ca46d582",
       "matched": true,
@@ -296,6 +338,13 @@
     "basis": [
       "5403-17"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "7bc0a4ed9d2647f4f5a67f326bf8f9bcde0b34c7cdeee28764343499dec79947",
       "matched": true,
@@ -328,6 +377,13 @@
     "basis": [
       "5403-17"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "38caaabc70cdcb7e863d99437582ba2e73e5700d176a0fb52816a23edadfd80f",
       "matched": true,
@@ -360,6 +416,13 @@
     "basis": [
       "5403-17"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "0f07f3f641a784f4cff5811c22fb96335b924d0ecec3b70d498bbaac8e941502",
       "matched": true,
@@ -392,6 +455,13 @@
     "basis": [
       "2573-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "82ef45d5c22c7a8654a31f2a2d96290a8455235ab617687ecf9111e8d99ccfce",
       "matched": true,
@@ -423,6 +493,21 @@
     "target": "Про обов'язкове страхування цивільно-правової відповідальності власників наземних транспортних засобів",
     "basis": [
       "3720-20"
+    ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "скористалися правом",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 536224,
+        "nreg": "3720-20",
+        "number": "3720-IX",
+        "edition": "2026-01-01",
+        "title": "Про обов'язкове страхування цивільно-правової відповідальності власників наземних транспортних засобів"
+      }
     ],
     "current": {
       "fingerprint": "ee3c9f6e4660558b2689cd76276747d194e0841eaa670bc600e462d4369496ab",
@@ -456,6 +541,13 @@
     "basis": [
       "1591-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значенні",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "134a5d28985f05f036b1c9a4025eaa2bf5b7e66741e2ebea14f5539b888f5f30",
       "matched": true,
@@ -488,6 +580,13 @@
     "basis": [
       "1591-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "3537d5dd84e24c8e86e58eab6ecf611809c3527b3ad5938a12264b26810e05a0",
       "matched": true,
@@ -520,6 +619,13 @@
     "basis": [
       "1206-20"
     ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "вимог",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "befd447df77e5e55da23f1283390e308827edfd5cbf17d3b6a002806e7f335a5",
       "matched": true,
@@ -551,6 +657,21 @@
     "target": "Про обов'язкове страхування цивільно-правової відповідальності власників наземних транспортних засобів",
     "basis": [
       "3720-20"
+    ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "скористалися правом",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 536224,
+        "nreg": "3720-20",
+        "number": "3720-IX",
+        "edition": "2026-01-01",
+        "title": "Про обов'язкове страхування цивільно-правової відповідальності власників наземних транспортних засобів"
+      }
     ],
     "current": {
       "fingerprint": "845ebcdf9ce3bde456f9c9200ef3ac51e8cbbe6537d23b6804dedbbaf8e91fc7",
@@ -584,6 +705,13 @@
     "basis": [
       "1591-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значенні",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "5a6c71b47de4463f90074fa8c15e28f68310c3ed5031d43c881231cf32d2059d",
       "matched": true,
@@ -616,6 +744,13 @@
     "basis": [
       "1591-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "8426a6d596891f79e2cbabc5b8f4362a37f36fcfc9ee99c5e2da1db3cfd0e831",
       "matched": true,
@@ -647,6 +782,21 @@
     "target": "Про правовий режим воєнного стану",
     "basis": [
       "389-19"
+    ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "вимогами",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 443589,
+        "nreg": "389-19",
+        "number": "389-VIII",
+        "edition": "2026-12-11",
+        "title": "Про правовий режим воєнного стану"
+      }
     ],
     "current": {
       "fingerprint": "be392dedf4e8dd56241d3ec0f87ef53e62e96ea4c620c8bc3e1f1a1e61bbf09a",
@@ -680,6 +830,21 @@
     "basis": [
       "848-19"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "провадиться",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 451287,
+        "nreg": "848-19",
+        "number": "848-VIII",
+        "edition": "2026-09-21",
+        "title": "Про наукову і науково-технічну діяльність"
+      }
+    ],
     "current": {
       "fingerprint": "5b2c5920423ba0cabfa7de3bb2ab402f7937a23c43002344e37034b60489eb86",
       "matched": true,
@@ -712,6 +877,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у визначенні",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "8b425683ff674921911c9ee2f26e5ee9ddd568ca92dd9bf895c7afb57970e009",
       "matched": true,
@@ -744,6 +916,13 @@
     "basis": [
       "2487-17"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "повноваження",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "fbe03ddce4e81b38db90bdd1cff4dd92e764ac2c899255689b34cd9e799fc1e3",
       "matched": true,
@@ -775,6 +954,21 @@
     "target": "Про поштовий зв'язок",
     "basis": [
       "2722-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регламентуються",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 520793,
+        "nreg": "2722-20",
+        "number": "2722-IX",
+        "edition": "2024-06-21",
+        "title": "Про поштовий зв'язок"
+      }
     ],
     "current": {
       "fingerprint": "9a580429684e26d21c891f6c3a19720b76402ae2e75d94216edc91870d9be800",
@@ -808,6 +1002,21 @@
     "basis": [
       "2722-20"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "повноваженнями",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 520793,
+        "nreg": "2722-20",
+        "number": "2722-IX",
+        "edition": "2024-06-21",
+        "title": "Про поштовий зв'язок"
+      }
+    ],
     "current": {
       "fingerprint": "40a23ab7d79081098339cd9810b49b4116eae6166ca1ebe35a7f623debc54a44",
       "matched": true,
@@ -839,6 +1048,21 @@
     "target": "Про поштовий зв'язок",
     "basis": [
       "2722-20"
+    ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "інших заходів",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 520793,
+        "nreg": "2722-20",
+        "number": "2722-IX",
+        "edition": "2024-06-21",
+        "title": "Про поштовий зв'язок"
+      }
     ],
     "current": {
       "fingerprint": "7476497c402725368ae0c4b077c3745bf1149ec6321d8191ebf00a26d29015dc",
@@ -872,6 +1096,21 @@
     "basis": [
       "2722-20"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "виконувати покладені",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 520793,
+        "nreg": "2722-20",
+        "number": "2722-IX",
+        "edition": "2024-06-21",
+        "title": "Про поштовий зв'язок"
+      }
+    ],
     "current": {
       "fingerprint": "679e92ede1c99aa567a8ef0d29ecd9e705c41cfab088bf511036cc9a238e28f2",
       "matched": true,
@@ -903,6 +1142,21 @@
     "target": "Про поштовий зв'язок",
     "basis": [
       "2722-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "керується Конституцією",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 520793,
+        "nreg": "2722-20",
+        "number": "2722-IX",
+        "edition": "2024-06-21",
+        "title": "Про поштовий зв'язок"
+      }
     ],
     "current": {
       "fingerprint": "23d5911a410851b510df84cc7f70068e1c88426df21756fd3ff0db3141e132ba",
@@ -936,6 +1190,21 @@
     "basis": [
       "2722-20"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "інші завдання",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 520793,
+        "nreg": "2722-20",
+        "number": "2722-IX",
+        "edition": "2024-06-21",
+        "title": "Про поштовий зв'язок"
+      }
+    ],
     "current": {
       "fingerprint": "abf290c5d5134fc382090d17513851b3f44b155563d1c0b7454070094fab85d6",
       "matched": true,
@@ -968,6 +1237,13 @@
     "basis": [
       "222-19"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "79efb3114dc6625d24675a371d2f03b5313f8ea2ea543f0131cd861f9cedba78",
       "matched": true,
@@ -1000,6 +1276,13 @@
     "basis": [
       "2755-17"
     ],
+    "classification": {
+      "code": "other",
+      "label": "Тип не визначено",
+      "cue": "",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "70468af4cafde053b036ae9f49c04e58eb77d382307b307ab492166710f61ac0",
       "matched": true,
@@ -1032,6 +1315,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "provision",
+      "label": "Конкретна стаття або глава",
+      "cue": "статті 191",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "f2288031df2cc6134daa5c179ee13df98c1b2e68f005ab2a37f8888a0cd40e11",
       "matched": true,
@@ -1064,6 +1354,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "вимогам",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "455348022903db33de92f6ea9243048b649f12bd50477b4f7e31c168203d0302",
       "matched": true,
@@ -1096,6 +1393,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "scope",
+      "label": "Сфера дії та винятки",
+      "cue": "не поширюється",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "0a165c055d3bfc35f3aa50e6c0b162e4911f78a0870a183e8864e00a9915d891",
       "matched": true,
@@ -1127,6 +1431,21 @@
     "target": "Про авторське право і суміжні права",
     "basis": [
       "2811-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 521966,
+        "nreg": "2811-20",
+        "number": "2811-IX",
+        "edition": "2026-07-31",
+        "title": "Про авторське право і суміжні права"
+      }
     ],
     "current": {
       "fingerprint": "43b35ff2d050fb53acddc0382ec7f7e491791b62dc787fe254b678cebb24024f",
@@ -1160,6 +1479,13 @@
     "basis": [
       "5073-17"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "виконуються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "c4462c5d1ac604ec2e8d1365eb5fdf7a28e7591e729f202414fdb0a9b90f2124",
       "matched": true,
@@ -1192,6 +1518,13 @@
     "basis": [
       "2320-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається з",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "704b62df17d5df0ff1927dab695eba003ca06a363195f6aacae3a0e27c942a74",
       "matched": true,
@@ -1224,6 +1557,13 @@
     "basis": [
       "2573-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається з",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "6391d1911caab4208882f8fdaeaafe03196c7f97fdfab93f8899a0080b7c257c",
       "matched": true,
@@ -1256,6 +1596,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "6c619b9ad2a768a5d9c6e43ee55d44d6ccaa3cd9d3f01424e60a14a815f20ae6",
       "matched": true,
@@ -1288,6 +1635,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "вимог",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "d8b7e712e2297e46ea414cd34fbc0fa8e17d527cb3bcd65d7992c708688a9b37",
       "matched": true,
@@ -1320,6 +1674,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається із",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "170cbce30b4f7f7a0ed144ad75f63025e0b13de423f2e3537c4fc5a3c879782e",
       "matched": true,
@@ -1352,6 +1713,13 @@
     "basis": [
       "2597-19"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "зобов'язаний",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "c10aaf8498adfc87f461473ac2dca6129a3caafd8a2acd641eb21270189b7c15",
       "matched": true,
@@ -1383,6 +1751,21 @@
     "target": "Про акціонерні товариства",
     "basis": [
       "2465-20"
+    ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "Компетенція",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 518308,
+        "nreg": "2465-20",
+        "number": "2465-IX",
+        "edition": "2026-01-01",
+        "title": "Про акціонерні товариства"
+      }
     ],
     "current": {
       "fingerprint": "183d61c3a4e8934e01e03768dd48910e95a227b66e30782928cb0a759144b665",
@@ -1416,6 +1799,21 @@
     "basis": [
       "2465-20"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "має право",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 518308,
+        "nreg": "2465-20",
+        "number": "2465-IX",
+        "edition": "2026-01-01",
+        "title": "Про акціонерні товариства"
+      }
+    ],
     "current": {
       "fingerprint": "36c716c50c0e85f472d0856d2c2b997dfaebfbd5b2299ed91200bad155cdf4d9",
       "matched": true,
@@ -1447,6 +1845,21 @@
     "target": "Про акціонерні товариства",
     "basis": [
       "2465-20"
+    ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "функціонує",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 518308,
+        "nreg": "2465-20",
+        "number": "2465-IX",
+        "edition": "2026-01-01",
+        "title": "Про акціонерні товариства"
+      }
     ],
     "current": {
       "fingerprint": "097062329524459ecb8241a9c2f2348d9d618295805b5f5e857aff7b0c1a1301",
@@ -1480,6 +1893,13 @@
     "basis": [
       "2269-19"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "порядку",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "957153c7a07f6d31d535669efd6aeb7ea8f6a9f7bf60f7faa29225232e161675",
       "matched": true,
@@ -1512,6 +1932,13 @@
     "basis": [
       "2269-19"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "порядку",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "3daadba6c67233882128ba9e3bd8cbf256fd2cc7475dec58ceadeb1242cf186e",
       "matched": true,
@@ -1543,6 +1970,21 @@
     "target": "Про фінансовий лізинг",
     "basis": [
       "1201-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "базується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 503337,
+        "nreg": "1201-20",
+        "number": "1201-IX",
+        "edition": "2025-08-28",
+        "title": "Про фінансовий лізинг"
+      }
     ],
     "current": {
       "fingerprint": "bf40715926dea803e2913b823e2db95fd525accfa495fecbbbac3ca77efa36c4",
@@ -1576,6 +2018,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "базується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "a6e1524019625e4fe6e2048c4844f766303b87bba24eb3aa40c96610ef550afb",
       "matched": true,
@@ -1607,6 +2056,21 @@
     "target": "Про авторське право і суміжні права",
     "basis": [
       "2811-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "базується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 521966,
+        "nreg": "2811-20",
+        "number": "2811-IX",
+        "edition": "2026-07-31",
+        "title": "Про авторське право і суміжні права"
+      }
     ],
     "current": {
       "fingerprint": "5e930a8e448e7b7912b8e45a92a0e836fad6961e437faa10a50cdbbd07e134c0",
@@ -1640,6 +2104,21 @@
     "basis": [
       "848-19"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "базується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 451287,
+        "nreg": "848-19",
+        "number": "848-VIII",
+        "edition": "2026-09-21",
+        "title": "Про наукову і науково-технічну діяльність"
+      }
+    ],
     "current": {
       "fingerprint": "98b39a0fc0c8473285c8f94b5e51c73169e9d179f74a4c48b4cadb670d469e88",
       "matched": true,
@@ -1671,6 +2150,21 @@
     "target": "Про авторське право і суміжні права",
     "basis": [
       "2811-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається з",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 521966,
+        "nreg": "2811-20",
+        "number": "2811-IX",
+        "edition": "2026-07-31",
+        "title": "Про авторське право і суміжні права"
+      }
     ],
     "current": {
       "fingerprint": "3f0429d1c2f191df14038d69b9140386858a5968cc32fed8f634417196f30094",
@@ -1704,6 +2198,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "c2008f7e1c89ac2de2bf66597c113c7d640610da34555b61d8f1600d434b8e96",
       "matched": true,
@@ -1736,6 +2237,13 @@
     "basis": [
       "1953-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "a38f6eb51b238ba9c5fbbe6d0cabb64b7799951cfb8474ca4a06e4b11ea9f68a",
       "matched": true,
@@ -1768,6 +2276,13 @@
     "basis": [
       "1089-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "ґрунтується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "bbf664eb7c68e0014d9dbec76bd72194dcca42e22b05b74f88c5a86ca9182efa",
       "matched": true,
@@ -1799,6 +2314,21 @@
     "target": "Про страхування",
     "basis": [
       "1909-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 512022,
+        "nreg": "1909-20",
+        "number": "1909-IX",
+        "edition": "2026-11-28",
+        "title": "Про страхування"
+      }
     ],
     "current": {
       "fingerprint": "0f04ade4721e95ca2fb43e43a28db54b4d4b7f747c4bc7a7cefa8e291c271dce",
@@ -1832,6 +2362,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "88709a0bca8c488ec69c2cb0dbc7787302ad4241904c2430a6f2d593d873d101",
       "matched": true,
@@ -1863,6 +2400,21 @@
     "target": "Про авторське право і суміжні права",
     "basis": [
       "2811-20"
+    ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюються",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 521966,
+        "nreg": "2811-20",
+        "number": "2811-IX",
+        "edition": "2026-07-31",
+        "title": "Про авторське право і суміжні права"
+      }
     ],
     "current": {
       "fingerprint": "a86e0f8e2acf0fee495e6b1b61004cb60eabecea9d8b237bc0d3568e6826dc72",
@@ -1896,6 +2448,21 @@
     "basis": [
       "3788-20"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "мають право",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 536698,
+        "nreg": "3788-20",
+        "number": "3788-IX",
+        "edition": "2026-01-01",
+        "title": "Про дошкільну освіту"
+      }
+    ],
     "current": {
       "fingerprint": "60588435450187a5b3555f7fd08c2022717374aff23d970a8cabd4da73a97a83",
       "matched": true,
@@ -1928,6 +2495,13 @@
     "basis": [
       "2573-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "d4770ccda2d3fc0694170de517265bb97e0af73a5478484d572a67a6c2015fcc",
       "matched": true,
@@ -1960,6 +2534,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "provision",
+      "label": "Конкретна стаття або глава",
+      "cue": "главою 27",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "b45b0c81f04445e1b612f091f4472ce6b987af8fc8da8be683f6f760bd0f4433",
       "matched": true,
@@ -1992,6 +2573,13 @@
     "basis": [
       "3668-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається з",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "5e7faa09f87f221f6cfdde7a08592493f9f7edfd1129f9d92bdc8ba151c0db18",
       "matched": true,
@@ -2024,6 +2612,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "40b158e77a7e27af84d3fffe76d73f40f14c0911c2100334cccefce05c5114f4",
       "matched": true,
@@ -2056,6 +2651,13 @@
     "basis": [
       "2573-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "060444a16bc684013854a13c7deba5dc43d3ea29384fb4ad5962d1bcbf3be6b1",
       "matched": true,
@@ -2088,6 +2690,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається з",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "91e7cd6d4959b6d07531df9bf0448a34fb9bd3a87c6ca56ced044aae77495593",
       "matched": true,
@@ -2119,6 +2728,21 @@
     "target": "Про виконавче провадження",
     "basis": [
       "1404-19"
+    ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "порядку",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 457901,
+        "nreg": "1404-19",
+        "number": "1404-VIII",
+        "edition": "2026-11-15",
+        "title": "Про виконавче провадження"
+      }
     ],
     "current": {
       "fingerprint": "08399c55ecaf1815ef199e0daaaf720123aac4178299e8ad6df6a419b1183f1c",
@@ -2152,6 +2776,13 @@
     "basis": [
       "4572-17"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "провадять",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "ee5395b7dcea127cb888902ffccc039149ab12bc9131b69369b016427a9356fe",
       "matched": true,
@@ -2183,6 +2814,21 @@
     "target": "Про житлово-комунальні послуги",
     "basis": [
       "2189-19"
+    ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 471302,
+        "nreg": "2189-19",
+        "number": "2189-VIII",
+        "edition": "2026-04-15",
+        "title": "Про житлово-комунальні послуги"
+      }
     ],
     "current": {
       "fingerprint": "7ff55e65ba926aa90cf453d1e955841f06970b0376b868679c0812e03571499f",
@@ -2216,6 +2862,13 @@
     "basis": [
       "2217-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "81085df00cd20764348fe535581297a6298a4c9d4cbbce0ea8bc458ed305679f",
       "matched": true,
@@ -2248,6 +2901,13 @@
     "basis": [
       "3038-17"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "Правову основу",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "9ca2c0438af2dd4f7cf60b9a9f5b4489f762d29f797e702d6e7386fd8d46a7d7",
       "matched": true,
@@ -2280,6 +2940,13 @@
     "basis": [
       "2019-19"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "a9f33a589862105d6f4894bc1581c4b40818f6ad5d58c28b8d632a7457aff6ac",
       "matched": true,
@@ -2312,6 +2979,13 @@
     "basis": [
       "5403-17"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "базується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "e565d78e78c71a1b8b34914ea206bef4671c27e6af847382d838041cdc99b085",
       "matched": true,
@@ -2344,6 +3018,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюється",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "d3651464baf4c61fa64fa34a9b66e5369cfc04d6529472eccb56c3113396726c",
       "matched": true,
@@ -2375,6 +3056,21 @@
     "target": "Про житлово-комунальні послуги",
     "basis": [
       "2189-19"
+    ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 471302,
+        "nreg": "2189-19",
+        "number": "2189-VIII",
+        "edition": "2026-04-15",
+        "title": "Про житлово-комунальні послуги"
+      }
     ],
     "current": {
       "fingerprint": "71508c4fe7916252163fd9ba7ebebb7a2591a4f5b8654e2373e928043765a167",
@@ -2408,6 +3104,21 @@
     "basis": [
       "4924-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 555792,
+        "nreg": "4924-20",
+        "number": "4924-IX",
+        "edition": "2026-07-01",
+        "title": "Про забезпечення прав і свобод внутрішньо переміщених осіб"
+      }
+    ],
     "current": {
       "fingerprint": "81149f857da7da47c5ff00600e55abf980cdc92871aec43cad544ea5ccba8698",
       "matched": true,
@@ -2440,6 +3151,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "2fbe9f6bdfa417f578b2abc41065cf5a427f29f6c51d8875a6f7b4742bde0ee0",
       "matched": true,
@@ -2472,6 +3190,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "a2e6b44a5b402204195ef242153124e870a240c486c1d3f9930f75a9b86e5d46",
       "matched": true,
@@ -2504,6 +3229,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "вимог",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "9938fffe8e05cd3a769d5c876d49796d12d9b9dc511ddffa6c4b80c8b4916e28",
       "matched": true,
@@ -2535,6 +3267,21 @@
     "target": "Про запобігання та протидію легалізації (відмиванню) доходів, одержаних злочинним шляхом, фінансуванню тероризму та фінансуванню розповсюдження зброї масового знищення",
     "basis": [
       "361-20"
+    ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "як санкція",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 491299,
+        "nreg": "361-20",
+        "number": "361-IX",
+        "edition": "2026-10-23",
+        "title": "Про запобігання та протидію легалізації (відмиванню) доходів, одержаних злочинним шляхом, фінансуванню тероризму та фінансуванню розповсюдження зброї масового знищення"
+      }
     ],
     "current": {
       "fingerprint": "9f4e8be1e0cf27dccea8bbbd353b6a5fab3ff8dbf141f830dce243d7c63c607c",
@@ -2568,6 +3315,21 @@
     "basis": [
       "2894-14"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "проводиться",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 93853,
+        "nreg": "2894-14",
+        "number": "2894-III",
+        "edition": "2026-10-22",
+        "title": "Про тваринний світ"
+      }
+    ],
     "current": {
       "fingerprint": "04bd4c01573850e10337ba3e2a1fbb022a1e45d92c7fe9a834e295a8518d8702",
       "matched": true,
@@ -2600,6 +3362,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "ґрунтується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "637a0a4e4ef67d6198fbcec105c72aeebd4b73a14f009dce77763f4f80831245",
       "matched": true,
@@ -2632,6 +3401,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "11f81f2aaf0f809d7c8a063ab7bbc55edf4673260a9140989115b9ef12b8a30c",
       "matched": true,
@@ -2663,6 +3439,21 @@
     "target": "Про пріоритетні напрями інноваційної діяльності в Україні",
     "basis": [
       "3715-17"
+    ],
+    "classification": {
+      "code": "other",
+      "label": "Тип не визначено",
+      "cue": "",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 361418,
+        "nreg": "3715-17",
+        "number": "3715-VI",
+        "edition": "2024-01-13",
+        "title": "Про пріоритетні напрями інноваційної діяльності в Україні"
+      }
     ],
     "current": {
       "fingerprint": "290f4cd6ac470af1393a62a7400de4305c164f04f6412203deae4c029d2fd830",
@@ -2696,6 +3487,21 @@
     "basis": [
       "1556-18"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "діють відповідно до Конституції",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 429584,
+        "nreg": "1556-18",
+        "number": "1556-VII",
+        "edition": "2026-10-08",
+        "title": "Про вищу освіту"
+      }
+    ],
     "current": {
       "fingerprint": "89d3a74e0208373619a8fbe20866cef4edf86918d1e46ce8c520b10ddae54cb2",
       "matched": true,
@@ -2727,6 +3533,21 @@
     "target": "Про наукову і науково-технічну діяльність",
     "basis": [
       "848-19"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "діють відповідно до Конституції",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 451287,
+        "nreg": "848-19",
+        "number": "848-VIII",
+        "edition": "2026-09-21",
+        "title": "Про наукову і науково-технічну діяльність"
+      }
     ],
     "current": {
       "fingerprint": "01b9161afade19b89acc515c720e6efbc0c2b4d96ab53818b1b84e0d89623a9e",
@@ -2760,6 +3581,21 @@
     "basis": [
       "2145-19"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "провадиться",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 469700,
+        "nreg": "2145-19",
+        "number": "2145-VIII",
+        "edition": "2026-10-13",
+        "title": "Про освіту"
+      }
+    ],
     "current": {
       "fingerprint": "1567bbb284d4403142f6528d8ed6f4d9742907a7c0492f084dc12189680c97f4",
       "matched": true,
@@ -2792,6 +3628,13 @@
     "basis": [
       "1089-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "Правове регулювання",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "6596b537c45411acb99256aaba49cbbac97c55238d515dbe46f2bb1f652f5786",
       "matched": true,
@@ -2823,6 +3666,21 @@
     "target": "Про страхування",
     "basis": [
       "1909-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається з",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 512022,
+        "nreg": "1909-20",
+        "number": "1909-IX",
+        "edition": "2026-11-28",
+        "title": "Про страхування"
+      }
     ],
     "current": {
       "fingerprint": "fe60109a1887e830f77d1ca963948ed16f39ba242a97d030c3b4d9a1b3749603",
@@ -2856,6 +3714,21 @@
     "basis": [
       "1909-20"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "має право",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 512022,
+        "nreg": "1909-20",
+        "number": "1909-IX",
+        "edition": "2026-11-28",
+        "title": "Про страхування"
+      }
+    ],
     "current": {
       "fingerprint": "6717c814ed9832f55358a0b4b8ef8c5a84f0f11bfaebc711e80765bc2cc3cf8e",
       "matched": true,
@@ -2887,6 +3760,21 @@
     "target": "Про житлово-комунальні послуги",
     "basis": [
       "2189-19"
+    ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значенні",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 471302,
+        "nreg": "2189-19",
+        "number": "2189-VIII",
+        "edition": "2026-04-15",
+        "title": "Про житлово-комунальні послуги"
+      }
     ],
     "current": {
       "fingerprint": "9119023f17df981e4155ae36ad4a74c0bd25bd884f8fcf19070e8f8d1a52fc49",
@@ -2920,6 +3808,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "2716d28c1f7559a50e025141587e7c2c45cbd006298492eb294774f7135e9563",
       "matched": true,
@@ -2952,6 +3847,13 @@
     "basis": [
       "2217-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "aca11b7e270a8d11beeb0ba3b5bce6f319f36f22504d5eebae432aaa61b4bb24",
       "matched": true,
@@ -2984,6 +3886,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюється",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "df1aa4bbec4e6117ba49d4769987000cde0a684c1b963a9ad662a22be24766a3",
       "matched": true,
@@ -3015,6 +3924,21 @@
     "target": "Про авторське право і суміжні права",
     "basis": [
       "2811-20"
+    ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюються",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 521966,
+        "nreg": "2811-20",
+        "number": "2811-IX",
+        "edition": "2026-07-31",
+        "title": "Про авторське право і суміжні права"
+      }
     ],
     "current": {
       "fingerprint": "24fb120fc12274d1ce788e30b0a8d59c696d289b5e550370ecef107d6e09bb84",
@@ -3048,6 +3972,21 @@
     "basis": [
       "2671-19"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "ґрунтується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 483536,
+        "nreg": "2671-19",
+        "number": "2671-VIII",
+        "edition": "2026-07-16",
+        "title": "Про соціальні послуги"
+      }
+    ],
     "current": {
       "fingerprint": "b875354b978f11dfdaa5bd8049b2c91d706ecb05b1f6f97707cba8e9412cd999",
       "matched": true,
@@ -3079,6 +4018,21 @@
     "target": "Про поштовий зв'язок",
     "basis": [
       "2722-20"
+    ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюється",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 520793,
+        "nreg": "2722-20",
+        "number": "2722-IX",
+        "edition": "2024-06-21",
+        "title": "Про поштовий зв'язок"
+      }
     ],
     "current": {
       "fingerprint": "8972715ff3207f9350f104bbc9265731a9142e10555431fa5c8a484f8a61e901",
@@ -3112,6 +4066,13 @@
     "basis": [
       "1474-17"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "базується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "971ee808e7aee919f845af1ccb09534b6e3f2f53cdb2f69a270d6ef5ec08192a",
       "matched": true,
@@ -3143,6 +4104,21 @@
     "target": "Про житлово-комунальні послуги",
     "basis": [
       "2189-19"
+    ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значенні",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 471302,
+        "nreg": "2189-19",
+        "number": "2189-VIII",
+        "edition": "2026-04-15",
+        "title": "Про житлово-комунальні послуги"
+      }
     ],
     "current": {
       "fingerprint": "4980d79c7a18f3fe360f8c7355ce5036e4fb77c1288fddff86c4e67b01cae02a",
@@ -3176,6 +4152,21 @@
     "basis": [
       "157-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 491157,
+        "nreg": "157-20",
+        "number": "157-IX",
+        "edition": "2026-10-27",
+        "title": "Про оренду державного та комунального майна"
+      }
+    ],
     "current": {
       "fingerprint": "c8aaf8e2bf5569db589e73342c18b6eb72052f08f5ce03629f0695b09fa8b82c",
       "matched": true,
@@ -3207,6 +4198,21 @@
     "target": "Про оренду державного та комунального майна",
     "basis": [
       "157-20"
+    ],
+    "classification": {
+      "code": "scope",
+      "label": "Сфера дії та винятки",
+      "cue": "крім визначених",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 491157,
+        "nreg": "157-20",
+        "number": "157-IX",
+        "edition": "2026-10-27",
+        "title": "Про оренду державного та комунального майна"
+      }
     ],
     "current": {
       "fingerprint": "13a509da9f9c6a607d0acdac19d79ada31e598ccc84503b337de3192be3cd445",
@@ -3240,6 +4246,21 @@
     "basis": [
       "157-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 491157,
+        "nreg": "157-20",
+        "number": "157-IX",
+        "edition": "2026-10-27",
+        "title": "Про оренду державного та комунального майна"
+      }
+    ],
     "current": {
       "fingerprint": "6d82b2f7cb590cc5b2844626bd56d4ebdc01b9e0288744cdc2a3d2abdf03704a",
       "matched": true,
@@ -3272,6 +4293,13 @@
     "basis": [
       "2269-19"
     ],
+    "classification": {
+      "code": "scope",
+      "label": "Сфера дії та винятки",
+      "cue": "Крім пільг",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "bb7cd92d942c69d593af3d1b1ba953340f75b29e16429fc7a640191030015296",
       "matched": true,
@@ -3304,6 +4332,13 @@
     "basis": [
       "2269-19"
     ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "інших умов",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "fff0f312be395879f5f343a7604f344f343da1141b6abdaf2e2b0a001e8c0f50",
       "matched": true,
@@ -3336,6 +4371,13 @@
     "basis": [
       "2269-19"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "має право",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "d34d918dfaa8e9785f2406f0f655dbfc998ed469160e8965c65cbd61f33acc2a",
       "matched": true,
@@ -3368,6 +4410,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "bb8334d28c747311ab7c011a1eb951569960ab438b79971ef5d036c3d08054b4",
       "matched": true,
@@ -3400,6 +4449,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюється",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "f7e8d38d500af7dd64bba3bf5fdbaeb3dcf64926f73cb2c9c0a5d3ea5e576b39",
       "matched": true,
@@ -3432,6 +4488,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "f49367c984c502aa631fe493f66b31a07bf2a45168c00f4f2f2263d3fa22220d",
       "matched": true,
@@ -3463,6 +4526,21 @@
     "target": "Про акціонерні товариства",
     "basis": [
       "2465-20"
+    ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 518308,
+        "nreg": "2465-20",
+        "number": "2465-IX",
+        "edition": "2026-01-01",
+        "title": "Про акціонерні товариства"
+      }
     ],
     "current": {
       "fingerprint": "610da5d519aec9346f85abecaba5513a2643f39c2de5066de387edb73c85a1e6",
@@ -3496,6 +4574,21 @@
     "basis": [
       "2465-20"
     ],
+    "classification": {
+      "code": "powers",
+      "label": "Права й повноваження",
+      "cue": "повноваження",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 518308,
+        "nreg": "2465-20",
+        "number": "2465-IX",
+        "edition": "2026-01-01",
+        "title": "Про акціонерні товариства"
+      }
+    ],
     "current": {
       "fingerprint": "e1f5a3dd5836dcec3fe7d89c90c4dd4a1595ae2bd0ba5eebafdf34060009a8d8",
       "matched": true,
@@ -3527,6 +4620,21 @@
     "target": "Про авторське право і суміжні права",
     "basis": [
       "2811-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюється",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 521966,
+        "nreg": "2811-20",
+        "number": "2811-IX",
+        "edition": "2026-07-31",
+        "title": "Про авторське право і суміжні права"
+      }
     ],
     "current": {
       "fingerprint": "4fd789ff6da21d31784a1121febe02326227382a3978e679b27aae7b4bf6ea47",
@@ -3560,6 +4668,13 @@
     "basis": [
       "2573-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюється",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "47d9069edaee3a827c17c2c7e7727597561cb8008fd663f973bc1a94d453577a",
       "matched": true,
@@ -3592,6 +4707,13 @@
     "basis": [
       "2597-19"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "передаються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "874b573b925b29e43ee8b0167b182ad8bafe2cfd8db78857c5dca41fd9efc72e",
       "matched": true,
@@ -3623,6 +4745,21 @@
     "target": "Про правовий режим воєнного стану",
     "basis": [
       "389-19"
+    ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значенні",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 443589,
+        "nreg": "389-19",
+        "number": "389-VIII",
+        "edition": "2026-12-11",
+        "title": "Про правовий режим воєнного стану"
+      }
     ],
     "current": {
       "fingerprint": "f19a5887b2ab1311cb640300bd04fd7fc0fcca48ab34df2b8f36532763df7239",
@@ -3656,6 +4793,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "Правовими засадами",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "e5e33180fcc2ed9af4569f0a621cee86e92565b8286738f5dc4b63bd6212273f",
       "matched": true,
@@ -3688,6 +4832,13 @@
     "basis": [
       "580-19"
     ],
+    "classification": {
+      "code": "other",
+      "label": "Тип не визначено",
+      "cue": "",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "6a5faa50e53a8f76d6e83035834cfc58f6623d519d9c86b318137d8f59e2c032",
       "matched": true,
@@ -3720,6 +4871,13 @@
     "basis": [
       "3269-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "базується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "c3cd1d244cb8ac438070e7febc93bc44046455e29cfac8719d975535da2aec91",
       "matched": true,
@@ -3752,6 +4910,13 @@
     "basis": [
       "2573-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "базується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "b7227a8ac5ffbc600874f25674829bd15d15b0d07832b5e5ed82212c0288fa7b",
       "matched": true,
@@ -3783,6 +4948,21 @@
     "target": "Про наукову і науково-технічну діяльність",
     "basis": [
       "848-19"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "Правовою основою",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 451287,
+        "nreg": "848-19",
+        "number": "848-VIII",
+        "edition": "2026-09-21",
+        "title": "Про наукову і науково-технічну діяльність"
+      }
     ],
     "current": {
       "fingerprint": "f116b2419550fe7d36d22b704684e975311e05d1c24eb2a2da4736ca969e1217",
@@ -3816,6 +4996,21 @@
     "basis": [
       "2671-19"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "ґрунтується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 483536,
+        "nreg": "2671-19",
+        "number": "2671-VIII",
+        "edition": "2026-07-16",
+        "title": "Про соціальні послуги"
+      }
+    ],
     "current": {
       "fingerprint": "c32e2d13d219ce3845d0d2e0ad322e3e7cbaec7faa4f5d614057bd0abea3bb50",
       "matched": true,
@@ -3848,6 +5043,13 @@
     "basis": [
       "2320-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "859574e04243a8d2fc39a52156f10170cb2379873538f54d59cca9cefaf64573",
       "matched": true,
@@ -3880,6 +5082,13 @@
     "basis": [
       "2320-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "469957d27adcca9b5d907bca08f11c71b5562f33956f6a9c43a9de84e00279cd",
       "matched": true,
@@ -3911,6 +5120,21 @@
     "target": "Про авторське право і суміжні права",
     "basis": [
       "2811-20"
+    ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюються",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 521966,
+        "nreg": "2811-20",
+        "number": "2811-IX",
+        "edition": "2026-07-31",
+        "title": "Про авторське право і суміжні права"
+      }
     ],
     "current": {
       "fingerprint": "7bb21e17a2ddbc47317810019e82979bd07e2d08b42f3fba41031178acff7f5a",
@@ -3944,6 +5168,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "scope",
+      "label": "Сфера дії та винятки",
+      "cue": "не поширюється",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "dbfd8dc0ea869b04c31d56b5325f95495d062094eee525315942248836fedd7e",
       "matched": true,
@@ -3976,6 +5207,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "efa3ccfb4715ab6ca593a7de9343f3a3e2d3452afa929d9bd8e693b85495ed30",
       "matched": true,
@@ -4008,6 +5246,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "в розумінні",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "41f99b35a4f9c89c9fb69d056bcb60c3d61e63f14f5abe8c08a43cb17032e22f",
       "matched": true,
@@ -4040,6 +5285,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "provision",
+      "label": "Конкретна стаття або глава",
+      "cue": "статті 55",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "54e065e835d10b92f79c2b3ddb9a75f02eb429470887a9583f509633423bd248",
       "matched": true,
@@ -4071,6 +5323,21 @@
     "target": "Про страхування",
     "basis": [
       "1909-20"
+    ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "порядку",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 512022,
+        "nreg": "1909-20",
+        "number": "1909-IX",
+        "edition": "2026-11-28",
+        "title": "Про страхування"
+      }
     ],
     "current": {
       "fingerprint": "33c19e7e57642bd88251b1a694ba1f47dcb65606fffac070d6d08fe61f40fa13",
@@ -4104,6 +5371,21 @@
     "basis": [
       "1404-19"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "порядку",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 457901,
+        "nreg": "1404-19",
+        "number": "1404-VIII",
+        "edition": "2026-11-15",
+        "title": "Про виконавче провадження"
+      }
+    ],
     "current": {
       "fingerprint": "74efe0a981ce7297162bb0bffe604137e16ab803e1a2aeab64a5941b7efa73e5",
       "matched": true,
@@ -4135,6 +5417,21 @@
     "target": "Про виконавче провадження",
     "basis": [
       "1404-19"
+    ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюється",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 457901,
+        "nreg": "1404-19",
+        "number": "1404-VIII",
+        "edition": "2026-11-15",
+        "title": "Про виконавче провадження"
+      }
     ],
     "current": {
       "fingerprint": "c16d11232cbbf55e87dd0a6d7ff04725e30e5b2601bc3c1075427604ca249558",
@@ -4168,6 +5465,21 @@
     "basis": [
       "2465-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюється",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 518308,
+        "nreg": "2465-20",
+        "number": "2465-IX",
+        "edition": "2026-01-01",
+        "title": "Про акціонерні товариства"
+      }
+    ],
     "current": {
       "fingerprint": "d6127435e777cdec3a86fd3ce4eb20c40fa2f4efd4109c7ad0956dbc61f27788",
       "matched": true,
@@ -4200,6 +5512,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюється",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "dd71d5090c725a6de51abc27720b3005032fa46a15949698553513a15af523e0",
       "matched": true,
@@ -4231,6 +5550,21 @@
     "target": "Про стандартизацію",
     "basis": [
       "1315-18"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "Правове регулювання",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 427963,
+        "nreg": "1315-18",
+        "number": "1315-VII",
+        "edition": "2025-08-28",
+        "title": "Про стандартизацію"
+      }
     ],
     "current": {
       "fingerprint": "cfc1176aff5979c31c7f271e0225c6ee17b3e478a49fc737e59fa75fd73fbacf",
@@ -4264,6 +5598,13 @@
     "basis": [
       "2849-20"
     ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "вимог",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "f15a80f878072414d929b314a01774c22db30f91f151b76ab6cfa7b21302bb7e",
       "matched": true,
@@ -4296,6 +5637,13 @@
     "basis": [
       "1089-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається з",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "2f9232a4ccea6bd0c929f37e74a7135738141f89a62315e15b9e5d9064f567e9",
       "matched": true,
@@ -4328,6 +5676,13 @@
     "basis": [
       "2849-20"
     ],
+    "classification": {
+      "code": "provision",
+      "label": "Конкретна стаття або глава",
+      "cue": "статті 6",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "7d9bde393f8672d8cdde7990801b635a215773ca257f27a1f1d24e9ff055ef76",
       "matched": true,
@@ -4360,6 +5715,13 @@
     "basis": [
       "2849-20"
     ],
+    "classification": {
+      "code": "provision",
+      "label": "Конкретна стаття або глава",
+      "cue": "статті 2",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "102c3b97330b7e825e20fd0c81fc5342d186880cfb7ddba3b8bed6e2d590d37f",
       "matched": true,
@@ -4391,6 +5753,21 @@
     "target": "Про забезпечення прав і свобод внутрішньо переміщених осіб",
     "basis": [
       "4924-20"
+    ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "порядку",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 555792,
+        "nreg": "4924-20",
+        "number": "4924-IX",
+        "edition": "2026-07-01",
+        "title": "Про забезпечення прав і свобод внутрішньо переміщених осіб"
+      }
     ],
     "current": {
       "fingerprint": "afe9778eee97c63610fd1754d6260c7d6f9a37c803c4ffa47011bc77f5e4e099",
@@ -4424,6 +5801,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "scope",
+      "label": "Сфера дії та винятки",
+      "cue": "не застосовуються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "5c69ac0e8631cb5f4ce55277e57cd77567e1be0cacbd2df37a76ff973fd13c08",
       "matched": true,
@@ -4456,6 +5840,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "вимог",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "b582585e11a9aec5a6b4f53160b752da9deaf0034f7ebc36de2c95715f302f10",
       "matched": true,
@@ -4487,6 +5878,21 @@
     "target": "Про акціонерні товариства",
     "basis": [
       "2465-20"
+    ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "вимог",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 518308,
+        "nreg": "2465-20",
+        "number": "2465-IX",
+        "edition": "2026-01-01",
+        "title": "Про акціонерні товариства"
+      }
     ],
     "current": {
       "fingerprint": "6ef2137f02a032fa5c8f080b3e19fe8322b6d052c954a3ac43257014df71ad16",
@@ -4520,6 +5926,21 @@
     "basis": [
       "2465-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюється",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 518308,
+        "nreg": "2465-20",
+        "number": "2465-IX",
+        "edition": "2026-01-01",
+        "title": "Про акціонерні товариства"
+      }
+    ],
     "current": {
       "fingerprint": "e3a83f81cd8825dfeb8a67a6ab3c8e5b5572d7ce8270e5c391de4d537f600b41",
       "matched": true,
@@ -4552,6 +5973,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюється",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "8b2db82693656b7219f2a712862d2a8d3f97c8b2207d3b533addd2b1f495457e",
       "matched": true,
@@ -4584,6 +6012,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюється",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "cb82ec08d2f732e6c2f0f4fddd614bbb2996b61fcbe3d1105bd83481a458d906",
       "matched": true,
@@ -4615,6 +6050,21 @@
     "target": "Про авторське право і суміжні права",
     "basis": [
       "2811-20"
+    ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 521966,
+        "nreg": "2811-20",
+        "number": "2811-IX",
+        "edition": "2026-07-31",
+        "title": "Про авторське право і суміжні права"
+      }
     ],
     "current": {
       "fingerprint": "312395104b1c755ede0bed8248d18be7c6e8d0ebe78ed83f28798002e2c9b3d0",
@@ -4648,6 +6098,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "4c24b41474dbfb6c404b3a7d3da20c6e8ff0388bc51d1a652dccd34a92c351b2",
       "matched": true,
@@ -4680,6 +6137,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "add4e75baa561d3a65468195e4795c7420e982b3065dfedb4e129f45d6e47a42",
       "matched": true,
@@ -4712,6 +6176,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "порядку",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "eb730d64445b40206b59b0d4d0f40efade717759188410b64419aba5bf1f0303",
       "matched": true,
@@ -4744,6 +6215,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається з",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "9eda6f74843748e74923de0d759c1fe4f139b3da632dd41cd2c0f4aba3b4fee0",
       "matched": true,
@@ -4776,6 +6254,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "Правовими засадами",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "7561954aaf2052832df17edb5057e7ef6bc21ad54cd17f553482f62cb35e09d2",
       "matched": true,
@@ -4808,6 +6293,13 @@
     "basis": [
       "2019-19"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "b79d14e3a02f76dc86b56cc319ebbc67e8e9cfdbe2cd0100a2b30ac4772ac365",
       "matched": true,
@@ -4840,6 +6332,13 @@
     "basis": [
       "5403-17"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "3505fde5b94847d8b7b2ef4b3a1f65dc30fda77c14f11ffbaf66e5980aeed89b",
       "matched": true,
@@ -4872,6 +6371,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "3c080af46d828e9f4381246e5675eedbf3553003d93202979b88d950dec586ce",
       "matched": true,
@@ -4904,6 +6410,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "регулюються",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "a5f95d323d6fc215fcb939f27665bd39aad4730f9690467e99d8638624a6510f",
       "matched": true,
@@ -4935,6 +6448,21 @@
     "target": "Про акціонерні товариства",
     "basis": [
       "2465-20"
+    ],
+    "classification": {
+      "code": "scope",
+      "label": "Сфера дії та винятки",
+      "cue": "поширюються на",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 518308,
+        "nreg": "2465-20",
+        "number": "2465-IX",
+        "edition": "2026-01-01",
+        "title": "Про акціонерні товариства"
+      }
     ],
     "current": {
       "fingerprint": "663dd70f2a307cd76db93290768ce455173044bb878c5afe1c64802949be4761",
@@ -4968,6 +6496,21 @@
     "basis": [
       "2811-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [
+      {
+        "dokid": 521966,
+        "nreg": "2811-20",
+        "number": "2811-IX",
+        "edition": "2026-07-31",
+        "title": "Про авторське право і суміжні права"
+      }
+    ],
     "current": {
       "fingerprint": "4f013c9833cd870ea05c52923462adc2a1706ca7cbcb18948d48647c1226c7a4",
       "matched": true,
@@ -5000,6 +6543,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "складається з",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "a09bdd59637b65a31b82b68da19695f03e8b28745126f90d790a1cc20e6f16bf",
       "matched": true,
@@ -5032,6 +6582,13 @@
     "basis": [
       "2320-20"
     ],
+    "classification": {
+      "code": "scope",
+      "label": "Сфера дії та винятки",
+      "cue": "не поширюється на",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "d05a3952465d54bcd0643810f631fd5ef433b02c47d3d6a29dcfcde85ce59d7d",
       "matched": true,
@@ -5064,6 +6621,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "Порядок",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "f50b72633b539c7bd9c59c0948b3093d9cb6df4964392bccea877b759018fde6",
       "matched": true,
@@ -5096,6 +6660,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "ґрунтується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "9cb3fbb13b7298cee08a8f1805a74ec3268b1c6571047a2359615e21c865ad27",
       "matched": true,
@@ -5128,6 +6699,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "Законодавчу основу",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "ed3501df81a0c5d6ce1bf33b30611ea6174e41ee0261950ccfe014680627c18c",
       "matched": true,
@@ -5160,6 +6738,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "procedure",
+      "label": "Порядок дій",
+      "cue": "здійснюють",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "d77c350e8b4ed7c299e3029c19ec1a256f2303dfa5af70a2bbd7d1605794f7b2",
       "matched": true,
@@ -5192,6 +6777,13 @@
     "basis": [
       "2258-19"
     ],
+    "classification": {
+      "code": "requirements",
+      "label": "Вимоги й обмеження",
+      "cue": "вимог",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "233d33f074708802c0b7b86c329d301b1e77636276bcd05b4dc05e2cd4ca524f",
       "matched": true,
@@ -5224,6 +6816,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "definition",
+      "label": "Визначення термінів",
+      "cue": "у значеннях",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "83f3290df81c41a85493b0c13cf94c7570998e8ba568799011a06e993fc07cc9",
       "matched": true,
@@ -5256,6 +6855,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "Регулювання відносин",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "98c37c5c50751f4ecbb614b12969bb868df9dae3ce762fb2dbde5c1d3ecb1388",
       "matched": true,
@@ -5288,6 +6894,13 @@
     "basis": [
       "4196-20"
     ],
+    "classification": {
+      "code": "framework",
+      "label": "Правові засади",
+      "cue": "базується на Конституції",
+      "origin": "current"
+    },
+    "namesakes": [],
     "current": {
       "fingerprint": "66820bbc4a19dc20d3be342f0fb8cbbe9e4b33fc8201699db0f487f89896e5ab",
       "matched": true,

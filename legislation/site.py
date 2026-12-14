@@ -12,6 +12,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 from . import library
 from .analytics import FINDING_COLUMNS, csv_bytes, finding_rows
 from .cases import STATUS
+from .categories import TYPES
 from .editions import source
 
 STYLE = Path(__file__).with_name("site.css")
@@ -19,7 +20,7 @@ STATES = {0: "Не визначено", 1: "Втратив чинність", 2:
           4: "Дію відновлено", 5: "Чинний", 6: "Не набрав чинності", 7: "Не застосовується в Україні",
           8: "Частково набрав чинності", 9: "Втратив чинність крім окремих положень"}
 FILTERS = ("doc", "target", "article", "status", "queue", "period", "sort", "q",
-           "group", "page", "state", "fields", "cases", "line")
+           "group", "page", "state", "fields", "cases", "line", "category", "namesake")
 
 
 def e(value):
@@ -32,6 +33,12 @@ def when(day):
 
 def num(value):
     return f"{value:,}".replace(",", " ")
+
+
+def noun(n, one, few, many):
+    if 11 <= n % 100 <= 14:
+        return many
+    return one if n % 10 == 1 else few if 2 <= n % 10 <= 4 else many
 
 
 def link(path, params, **changes):
@@ -96,13 +103,19 @@ def highlight(facts, short=False):
     return e(before) + "<mark>" + e(ref) + "</mark>" + e(after)
 
 
+def type_link(r):
+    kind = r["classification"]
+    return f'<a class="kind" href="{link("/", {}, category=kind["code"])}">{e(kind["label"])}</a>'
+
+
 def card(r):
     facts = r["current"] or {}
     title = e(r["source"])
     dest = f'/case/{e(r["id"])}'
     badge = '<span class="journal">З журналом</span>' if r["history"] else ""
+    namesake = '<span class="twin">Є однойменний акт</span>' if r["namesakes"] else ""
     return f"""<article class="card">
-<div class="line"><small class="mono">{e(r['id'])}</small>{badge}<span class="tag">{e(r['label'])}</span></div>
+<div class="line"><small class="mono">{e(r['id'])}</small>{type_link(r)}{namesake}{badge}<span class="tag">{e(r['label'])}</span></div>
 <h2><a href="{dest}">{title} <span>· ст. {e(r["article"])}</span></a></h2>
 <p class="relation">Посилання на акт «{e(r['target'])}»</p>
 <p class="excerpt">{highlight(facts, True)}</p>
@@ -124,8 +137,13 @@ def registry(db, p):
 
     group = p.get("group", "")
     tabs = "".join(f'<a href="{link("/",p,group=k,page=None)}" class="{"selected" if k == group else ""}">{v}</a>'
-                   for k, v in [("", "Список"), ("doc", "За джерелом"), ("target", "На що посилаються")])
+                   for k, v in [("", "Список"), ("category", "За типом"), ("doc", "За джерелом"),
+                                ("target", "На що посилаються")])
     search = box(p, "Назва, номер, фраза або ID…")
+    category = select("category", "Тип посилання", [("", "Усі типи"),
+                      *((code, item[0]) for code, item in TYPES.items())], p)
+    namesake = select("namesake", "Чинний акт з такою самою назвою",
+                      [("", "Усі знахідки"), ("yes", "Є в корпусі"), ("no", "У корпусі не знайдено")], p)
     statuses = select("status", "Стан перевірки", [("", "Усі стани"), *STATUS.items()], p)
     queue = select("queue", "Облік", [("", "Усі знахідки"), ("registered", "З журналом"),
                                       ("automatic", "Автоматичні")], p)
@@ -136,27 +154,33 @@ def registry(db, p):
                                      ("event", "За датою втрати чинності ↓"), ("article", "За статтею")], p)
     side = f"""<aside><form class="filters" action="/" method="get">
 <div class="line"><h2>Фільтри</h2><a class="push" href="/">Скинути</a></div>
-{search}{pick('doc', 'Акт-джерело')}{pick('target', 'На який акт посилається')}
+{search}{category}{namesake}{pick('doc', 'Акт-джерело')}{pick('target', 'На який акт посилається')}
 <label>Стаття<input name="article" value="{e(p.get('article'))}" placeholder="Наприклад, 41 або 26-1"></label>
 {statuses}{queue}{period}{sort}<input type="hidden" name="group" value="{e(group)}">
 <button>Застосувати</button></form></aside>"""
-    if group in ("doc", "target"):
+    if group in ("doc", "target", "category"):
         items = []
         for g in library.groups(db, p, group):
             href = link("/", p, **{group: g["id"], "page": None, "group": None})
             items.append(f'<a class="group" href="{href}"><span>{e(g["title"] or g["id"])}'
-                         f'<small>{e(g["nreg"])}</small></span><b>{g["n"]} →</b></a>')
+                         f'<small>{e(g["description"] if group == "category" else g["nreg"])}</small>'
+                         f'</span><b>{g["n"]} →</b></a>')
         results = "".join(items)
     else:
         results = "".join(map(card, library.findings(db, p))) + navigation("/", p, count)
+    note = ""
+    if group == "category" or p.get("category") in TYPES:
+        note = '<p class="meta help">Тип визначено автоматично за уривком. Кожну знахідку враховано один раз.</p>'
     return page("Знахідки", f"""
 <div class="hero"><div><h1>Можливі неузгодженості</h1>
 <p>Посилання на акти, для яких у картці ВРУ зафіксовано втрату чинності.</p></div>
 <a class="button" href="{link('/cases.csv',p)}">↓ CSV вибірки</a></div>
 <div class="layout">{side}<section>
-<div class="summary"><span><strong>{count}</strong> знахідок</span><span><strong>{docs}</strong> джерел</span>
-<span><strong>{targets}</strong> згаданих актів</span></div>
-<div class="tabs">{tabs}</div>{results or empty('/')}</section></div>""")
+<div class="summary"><span><strong>{count}</strong> {noun(count,"знахідка","знахідки","знахідок")}</span>
+<span><strong>{docs}</strong> {noun(docs,"джерело","джерела","джерел")}</span>
+<span><strong>{targets}</strong> {noun(targets,"згаданий акт","згадані акти","згаданих актів")}</span></div>
+<div class="tabs">{tabs}</div>{note}{results or empty('/')}
+<a class="meta" href="/excluded">Які збіги вилучили через помилки розбору →</a></section></div>""")
 
 
 def explanation(db, r):
@@ -182,10 +206,52 @@ def explanation(db, r):
             f"<p>{note}</p>{links}")
 
 
+def classification(r):
+    kind = r["classification"]
+    clue = f' Ознака в тексті — «{e(kind["cue"])}».' if kind["cue"] else ""
+    origin = "за останнім збереженим збігом" if kind["origin"] == "history" else "за уривком"
+    text = (f'<p class="meta">Тип визначено автоматично {origin}. '
+            f'{e(TYPES[kind["code"]][1])}{clue}</p>')
+    if r["namesakes"]:
+        links = ", ".join(f'<a href="/law/{doc["dokid"]}">№ {e(doc["number"] or doc["nreg"])} '
+                          f'· редакція від {when(doc["edition"])} →</a>' for doc in r["namesakes"])
+        text += (f'<div class="related"><b>Та сама назва, інший акт</b>'
+                 f'<p>У корпусі ВРУ є однойменний акт зі статусом «Чинний». '
+                 f'{links}</p>'
+                 f'<p class="meta">Збіг назв не встановлює, який саме акт мався на увазі.</p></div>')
+    return text
+
+
+def exclusions(db, name=None):
+    sql = "SELECT revision,evidence FROM exclusion"
+    rows = db.execute(sql + " WHERE id=?", (name,)) if name else db.execute(sql + " ORDER BY id")
+    cards = []
+    for rev, raw in rows:
+        r = json.loads(raw)
+        url = (f'https://github.com/frike/ua-legislation/blob/{rev}/primary/text/'
+               f'{int(r["source_id"])}.txt')
+        reason = ("Уривок розташований у прикінцевих і перехідних положеннях."
+                  if r["reason"] == "transition" else
+                  "Уривок міститься в окремому блоці між позначками /* і */.")
+        cards.append(f"""<article class="card">
+<a class="mono" href="/case/{e(r['id'])}">{e(r['id'])}</a>
+<h2>{e(r["source"])}</h2><p>Згадано акт «{e(r["target"])}».</p>
+<p>{reason} Попередній розбір помилково відніс його до статті {e(r["article"])}.</p>
+<p><a href="{url}#L{int(r['boundary'])}">Початок блоку ↗</a> ·
+<a href="{url}#L{int(r['line'])}">Уривок у редакції від {when(r["source_edition"])} ↗</a></p>
+</article>""")
+    if not cards and name:
+        raise LookupError
+    return page("Виправлення розбору", f"""<div class="detail"><a href="/">← До реєстру</a>
+<h1>Виправлення розбору</h1>
+<p>Ці збіги вилучили з черги після перевірки меж статей. Змінився спосіб обробки тексту.
+Юридичної оцінки чи рішення про закриття не було.</p>{''.join(cards)}</div>""")
+
+
 def detail(db, name):
     item = db.execute("SELECT evidence FROM finding WHERE id=? OR slug=?", (name, name)).fetchone()
     if not item:
-        raise LookupError
+        return exclusions(db, name)
     r = json.loads(item["evidence"])
     facts = r["current"] or {}
     article = e(r["article"])
@@ -218,11 +284,12 @@ def detail(db, name):
         url = f'https://data.rada.gov.ua/ogd/zak/perv/text/d{r["source_id"]}.htm#{facts["anchor"]}'
         raw = external(url, "Абзац у файлі ВРУ")
     return page(r["id"], f"""<div class="detail">
-<a href="/">← До реєстру</a><div class="line"><strong class="mono">{e(r['id'])}</strong><span class="tag">{e(r["label"])}</span></div>
+<a href="/">← До реєстру</a><div class="line"><strong class="mono">{e(r['id'])}</strong>{type_link(r)}<span class="tag">{e(r["label"])}</span></div>
 <h1>{e(r["source"])} · ст. {article}</h1>
 <div class="card"><h2>Чому це варто перевірити</h2>
 {explanation(db, r)}
 <blockquote>{highlight(facts)}</blockquote>
+{classification(r)}
 <p>{raw}</p><p class="meta">Дата редакції стосується всього документа. Вона не вказує, коли додали посилання. Історичні згадки й перехідні правила можуть пояснювати його наявність.</p></div>
 <div class="twins">{''.join(panels)}</div>
 <div class="card"><h2>Журнал справи</h2>{''.join(timeline) or '<p>Збіг виявлено автоматично. Рішень рецензента поки немає.</p>'}
@@ -295,6 +362,8 @@ def route(db, url):
         return registry(db, params)
     if path == "/laws":
         return laws(db, params)
+    if path == "/excluded":
+        return exclusions(db)
     if match := re.fullmatch(r"/case/([a-zA-Z0-9-]+)", path):
         return detail(db, match[1])
     if match := re.fullmatch(r"/law/([0-9]{1,10})", path):

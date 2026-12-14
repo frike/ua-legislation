@@ -50,6 +50,11 @@ label input,label select{font-weight:400}
 .tag,.journal{border-radius:5px;padding:3px 8px;font-size:12px;font-weight:600}
 .tag{color:#295585;background:#edf3fb;margin-left:auto}
 .journal{background:#e2f5ee;color:var(--green)}
+.kind,.twin{font-size:12px;font-weight:600;padding:3px 8px;border-radius:5px}
+.kind{background:#f1eefb;color:#594293}
+.twin,.related{background:#fff5da;color:#704d09}
+.related{margin-top:14px;padding:13px 15px;border-radius:8px}
+.help{margin-bottom:14px}
 .relation{color:var(--green);font-weight:550;margin-top:3px}
 .excerpt,blockquote{background:#f5f8fa;border-left:3px solid #8daac8;border-radius:0 6px 6px 0;padding:11px 15px;margin:14px 0;line-height:1.55}
 .excerpt{font-size:14px}
@@ -77,7 +82,7 @@ mark{background:#ffebb0;padding:1px;color:inherit}
 .jump input{width:142px}
 footer.wrap{border-top:1px solid var(--line);margin-top:42px;padding-block:22px 40px}
 footer span{margin-left:auto}
-@media(min-width:940px){.filters{position:sticky;top:15px}aside{align-self:stretch}}
+@media(min-width:940px){.filters{position:sticky;top:15px;max-height:calc(100vh - 30px);overflow-y:auto}aside{align-self:stretch}}
 @media(max-width:900px){
 .wrap{padding-inline:19px}.layout{grid-template-columns:238px minmax(0,1fr);gap:16px}
 .summary span{padding:0 12px}.summary strong{font-size:22px}

@@ -73,18 +73,29 @@ def register(rows):
         "[Звіти](../reports/README.md)", "",
         "Ідентифікатори F- позначають автоматичні збіги. UA- позначає справи з журналом. "
         "Для пошуку за обома актами й цитатою є [локальний сайт](../docs/SITE.md).", "",
-        "| Справа | Джерело | На що посилається | Стан |",
-        "| --- | --- | --- | --- |",
+        "[Розподіл за типами](../reports/README.md#типи-посилань) · "
+        "[Виправлення розбору](exclusions.json)", "",
+        "| Справа | Джерело | На що посилається | Тип посилання | Стан |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for row in rows:
         key = row["id"]
         lines.append(f"| [{key}](#{key.lower().replace(':', '')}) | {row['source']} · ст. {row['article']} "
-                     f"| {row['target']} | {row['label']} |")
+                     f"| {row['target']} | {row['classification']['label']} | {row['label']} |")
     for row in rows:
         facts = row["current"]
         history = row["history"]
         key = row["id"]
         lines.extend(["", f"## {key}", "", f"**{row['label']}**", ""])
+        kind = row["classification"]
+        origin = " за попереднім уривком" if kind["origin"] == "history" else ""
+        clue = f" · ознака «{kind['cue']}»" if kind["cue"] else ""
+        lines += [f"Тип посилання{origin} — {kind['label']}{clue}.", ""]
+        if row["namesakes"]:
+            links = ", ".join(f"[№ {n['number'] or n['nreg']}](../primary/text/{n['dokid']}.txt)"
+                              for n in row["namesakes"])
+            lines += [f"У корпусі є інший чинний акт з такою самою назвою — {links}. "
+                      "Збіг назв не встановлює правонаступництва.", ""]
         if facts:
             anchor = f"#L{facts['line']}" if facts["line"] else ""
             filename = (f"primary/text/{row['source_id']}.txt" if row["scope"] == "primary"

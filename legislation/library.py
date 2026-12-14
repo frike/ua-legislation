@@ -6,11 +6,12 @@ import sqlite3
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from .categories import TYPES
 from .primary import ROOT, content, read_index
 from .rada import digest
 
 DB = Path(".cache/library.sqlite3")
-VERSION = 1
+VERSION = 2
 SCHEMA = """
 CREATE TABLE build(version INTEGER, fingerprint TEXT);
 CREATE TABLE law(id INTEGER PRIMARY KEY, nreg TEXT NOT NULL UNIQUE, number TEXT, title TEXT NOT NULL,
@@ -19,13 +20,16 @@ CREATE VIRTUAL TABLE fulltext USING fts5(title, body, nreg, number, content='law
     tokenize='unicode61 remove_diacritics 0');
 CREATE TABLE citation(doc INTEGER, line INTEGER, anchor TEXT, target_nreg TEXT, label TEXT);
 CREATE TABLE finding(id TEXT PRIMARY KEY, key TEXT UNIQUE, slug TEXT UNIQUE, doc INTEGER, target INTEGER,
-    article TEXT, status TEXT, event TEXT, edition TEXT, registered INTEGER, search TEXT, evidence TEXT);
+    article TEXT, status TEXT, event TEXT, edition TEXT, registered INTEGER, search TEXT, evidence TEXT,
+    category TEXT NOT NULL, cue TEXT, namesakes INTEGER NOT NULL);
+CREATE TABLE exclusion(id TEXT PRIMARY KEY, revision TEXT NOT NULL, evidence TEXT NOT NULL);
 CREATE TABLE decision(finding TEXT, seq INTEGER, reviewed_on TEXT, status TEXT,
     reviewer TEXT, note TEXT, evidence TEXT, PRIMARY KEY(finding,seq));
 CREATE INDEX outgoing ON citation(doc,line);
 CREATE INDEX incoming ON citation(target_nreg,doc);
 CREATE INDEX findings_by_doc ON finding(doc,article);
 CREATE INDEX findings_by_target ON finding(target,event);
+CREATE INDEX findings_by_category ON finding(category,namesakes);
 """
 BASE = """ FROM finding f LEFT JOIN law s ON s.id=f.doc LEFT JOIN law t ON t.id=f.target """
 ORDER = {"case": "f.registered DESC, CASE WHEN f.registered THEN f.id END, f.edition DESC, f.id",
@@ -34,7 +38,8 @@ ORDER = {"case": "f.registered DESC, CASE WHEN f.registered THEN f.id END, f.edi
 
 
 def fingerprint(root):
-    return digest(b"\n".join((root / p).read_bytes() for p in (ROOT / "manifest.json", "findings/index.json")))
+    files = (ROOT / "manifest.json", "findings/index.json", "findings/exclusions.json")
+    return digest(b"\n".join((root / p).read_bytes() for p in files))
 
 
 def fold(text):
@@ -55,20 +60,29 @@ def populate(db, root):
         cases = json.loads((root / "findings/index.json").read_bytes())
         for r in cases:
             facts = r["current"] or {}
+            kind = r["classification"]
+            if TYPES[kind["code"]][0] != kind["label"]:
+                raise ValueError(f"Stale category in {r['id']}")
             words = [r["id"], r["key"], r["source"], r["target"], r["article"], r["event"],
-                     facts.get("quote", ""), facts.get("source_edition", "")]
+                     facts.get("quote", ""), facts.get("source_edition", ""), kind["label"]]
             for key in (r["source_id"], r["target_id"]):
                 if key in rows:
                     words.extend([rows[key]["nreg"], rows[key]["number"]])
             words.extend(item["note"] for item in r["history"])
-            db.execute("INSERT INTO finding VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (
+            db.execute("INSERT INTO finding VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
                 r["id"], r["key"], "F-" + digest(r["key"].encode())[:10], r["source_id"], r["target_id"],
                 r["article"], r["status"], r["event"], facts.get("source_edition"), int(bool(r["history"])),
-                fold(" ".join(words)), json.dumps(r, ensure_ascii=False)))
+                fold(" ".join(words)), json.dumps(r, ensure_ascii=False),
+                kind["code"], kind["cue"], len(r["namesakes"])))
             for i, decision in enumerate(r["history"], 1):
                 db.execute("INSERT INTO decision VALUES (?,?,?,?,?,?,?)", (
                     r["id"], i, decision["on"], decision["status"], decision["reviewer"],
                     decision["note"], decision["evidence"]))
+        log = json.loads((root / "findings/exclusions.json").read_bytes())
+        if not re.fullmatch("[a-f0-9]{40}", log["revision"]):
+            raise ValueError("Invalid archive revision")
+        db.executemany("INSERT INTO exclusion VALUES (?,?,?)", (
+            (r["id"], log["revision"], json.dumps(r, ensure_ascii=False)) for r in log["items"]))
         db.execute("INSERT INTO build VALUES (?,?)", (VERSION, fingerprint(root)))
         db.execute("INSERT INTO fulltext(fulltext,rank) VALUES('integrity-check',1)")
     if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
@@ -109,11 +123,13 @@ def number(value, default=1):
 
 def where(params):
     clauses, values = ["1"], []
-    for name in ("doc", "target", "article", "status"):
+    for name in ("doc", "target", "article", "status", "category"):
         value = params.get(name, "")
         if value:
             clauses.append("f." + name + "=?")
             values.append(value)
+    if params.get("namesake") in ("yes", "no"):
+        clauses.append("f.namesakes > 0" if params["namesake"] == "yes" else "f.namesakes = 0")
     if params.get("queue") in {"registered", "automatic"}:
         clauses.append("f.registered=?")
         values.append(int(params["queue"] == "registered"))
@@ -145,8 +161,12 @@ def counts(db, params):
 
 
 def groups(db, params, by):
-    key, alias = {"target": ("target", "t"), "doc": ("doc", "s")}[by]
     base, vals = where(params)
+    if by == "category":
+        rows = db.execute("SELECT f.category,count(*) AS n" + base +
+                          " GROUP BY f.category ORDER BY n DESC, f.category", vals)
+        return [dict(id=code, title=TYPES[code][0], description=TYPES[code][1], n=n) for code, n in rows]
+    key, alias = {"target": ("target", "t"), "doc": ("doc", "s")}[by]
     return db.execute(f"SELECT f.{key} AS id,{alias}.title,{alias}.nreg,count(*) AS n" +
                       base + f" GROUP BY f.{key} ORDER BY n DESC, {alias}.title", vals).fetchall()
 

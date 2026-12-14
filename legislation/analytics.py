@@ -7,6 +7,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from .categories import TYPES
 from .editions import source
 from .mirror import encoded, update
 from .primary import read_index as primary_index
@@ -20,7 +21,8 @@ BULK = ("changes", "daily", "archive", "references")
 CHANGE_COLUMNS = ("kind", "nreg", "title", "ed", "edition", "before", "after", "in_previous_index", "source")
 FINDING_COLUMNS = ("id", "status", "label", "title", "article", "reference", "source_edition", "target",
                    "target_edition", "event", "matched", "quote", "source", "target_url", "fingerprint",
-                   "source_id", "target_id", "basis")
+                   "source_id", "target_id", "basis", "category", "category_label", "category_cue",
+                   "category_origin", "namesakes")
 
 
 def csv_bytes(rows, fields=None):
@@ -70,6 +72,7 @@ def finding_rows(cases):
     rows = []
     for r in cases:
         facts = r["current"] or {}
+        kind = r["classification"]
         rows.append(dict(id=r["id"], status=r["status"], label=r["label"], title=r["source"],
                          article=r["article"], reference=facts.get("reference", ""),
                          source_edition=facts.get("source_edition", ""),
@@ -77,7 +80,9 @@ def finding_rows(cases):
                          event=r["event"], matched=str(facts.get("matched", "")),
                          quote=facts.get("quote", ""), source=facts.get("source_url", ""),
                          target_url=facts.get("target_url", ""), fingerprint=facts.get("fingerprint", ""),
-                         source_id=str(r["source_id"]), target_id=str(r["target_id"]), basis=" ".join(r["basis"])))
+                         source_id=str(r["source_id"]), target_id=str(r["target_id"]), basis=" ".join(r["basis"]),
+                         category=kind["code"], category_label=kind["label"], category_cue=kind["cue"],
+                         category_origin=kind["origin"], namesakes=" ".join(n["nreg"] for n in r["namesakes"])))
     return rows
 
 
@@ -173,9 +178,25 @@ def markdown(data, meta, s):
         "Онлайн потрібен для переходу до першоджерел.", "",
         "## Справи за редакціями", "",
         f"У [корпусі](../primary/README.md) {s['primary']:,} первинних актів і {s['primary_links']:,} ".replace(",", " ") +
-        f"явних посилань. У реєстрі {len(data['cases'])} знахідок. Джерел — {s['case_docs']}, "
+        f"явних посилань. Знахідок у реєстрі — {len(data['cases'])}. Джерел — {s['case_docs']}, "
         f"актів, на які посилаються, — {s['case_targets']}. Для пошуку є [сайт](../docs/SITE.md).", "",
         "[Реєстр з цитатами та хронологією](../findings/README.md) · [Рядки CSV](data/cases.csv)", "",
+        "### Типи посилань", "",
+        "Тип визначено автоматично за одним уривком. У колонці про однойменні акти враховано "
+        "інші документи зі статусом «Чинний» у поточному наборі ВРУ. Збіг назв не визначає, "
+        "на який саме документ мав посилатися автор.", "",
+        "| Тип | Знахідки | Редакція пізніша за втрату чинності | Є однойменний акт |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for kind, group in sorted(groups(data["cases"], "category").items(), key=lambda pair: (-len(pair[1]), pair[0])):
+        later = sum(r["source_edition"] > r["event"] for r in group)
+        same = sum(bool(r["namesakes"]) for r in group)
+        lines.append(f"| [{TYPES[kind][0]}](http://127.0.0.1:8765/?category={kind}) | "
+                     f"{len(group)} | {later} | {same} |")
+    lines += [
+        "", "Посилання на типи відкривають [локальний сайт](../docs/SITE.md). "
+        "[Ознаки та пріоритет правил](../legislation/categories.py) · "
+        "[Виправлення розбору](../findings/exclusions.json)", "",
         "### Справи з журналом", "",
         "| Справа | Джерело | Стаття | Коли згаданий акт втратив чинність | Стан |", "| --- | --- | --- | --- | --- |",
     ]
