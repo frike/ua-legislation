@@ -37,9 +37,10 @@ class ProjectTests(unittest.TestCase):
             pending -= ready
 
     def test_project_links(self):
-        for path in (ACTIVE, Path("README.md"), Path("CONTRIBUTING.md"), *Path("docs").glob("*.md")):
+        for path in (ACTIVE, Path("README.md"), Path("CONTRIBUTING.md"), *Path("docs").glob("*.md"),
+                     *Path("reports").glob("*.md"), Path("tracking/README.md")):
             for href in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
                 if href.startswith(("https://", "http://", "#")):
                     continue
-                target = path.parent / unquote(href.split("#", 1)[0])
+                target = path.parent / unquote(href.split("#", 1)[0].split("?", 1)[0])
                 self.assertTrue(target.is_file(), f"{path} -> {target}")
