@@ -38,7 +38,8 @@ class ProjectTests(unittest.TestCase):
 
     def test_project_links(self):
         for path in (ACTIVE, Path("README.md"), Path("CONTRIBUTING.md"), *Path("docs").glob("*.md"),
-                     *Path("reports").glob("*.md"), Path("tracking/README.md")):
+                     *Path("reports").glob("*.md"), Path("tracking/README.md"), Path("primary/README.md"),
+                     Path("acts/README.md"), Path("findings/README.md")):
             for href in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
                 if href.startswith(("https://", "http://", "#")):
                     continue

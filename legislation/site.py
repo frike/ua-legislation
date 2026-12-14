@@ -1,0 +1,373 @@
+"""Read-only local site. All routes use the SQLite snapshot, never arbitrary file paths."""
+
+import argparse
+import json
+import re
+from contextlib import closing
+from html import escape
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit
+
+from . import library
+from .analytics import FINDING_COLUMNS, csv_bytes, finding_rows
+from .cases import STATUS
+from .editions import source
+
+STYLE = Path(__file__).with_name("site.css")
+STATES = {0: "Не визначено", 1: "Втратив чинність", 2: "Набирає чинності", 3: "Дію зупинено",
+          4: "Дію відновлено", 5: "Чинний", 6: "Не набрав чинності", 7: "Не застосовується в Україні",
+          8: "Частково набрав чинності", 9: "Втратив чинність крім окремих положень"}
+FILTERS = ("doc", "target", "article", "status", "queue", "period", "sort", "q",
+           "group", "page", "state", "fields", "cases", "line")
+
+
+def e(value):
+    return escape(str(value if value is not None else ""))
+
+
+def when(day):
+    return ".".join(day.split("-")[::-1]) if day else "—"
+
+
+def num(value):
+    return f"{value:,}".replace(",", " ")
+
+
+def link(path, params, **changes):
+    values = {**params, **changes}
+    query = urlencode({k: v for k, v in values.items() if v and k in FILTERS})
+    return path + ("?" + e(query) if query else "")
+
+
+def external(url, label):
+    if urlsplit(url).hostname not in ("data.rada.gov.ua", "zakon.rada.gov.ua"):
+        return e(label)
+    return f'<a target="_blank" rel="noopener noreferrer" href="{e(url)}">{e(label)} ↗</a>'
+
+
+def page(title, text, view="cases"):
+    return f"""<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)} · Законодавство України</title>
+<link rel="stylesheet" href="/site.css"></head><body>
+<header><div class="wrap bar">
+<a class="brand" href="/"><i></i>Законодавство України</a>
+<nav><a class="{'active' if view == 'cases' else ''}" href="/">Знахідки</a>
+<a class="{'active' if view == 'laws' else ''}" href="/laws">Тексти актів</a>
+<a href="/report" target="_blank" rel="noopener">Аналітика ↗</a></nav>
+</div></header>
+<main class="wrap">{text}</main>
+<footer class="wrap">Неофіційна копія · Джерело — {external("https://data.rada.gov.ua/open/data/perv", "Верховна Рада України")}
+<span>Збіг потребує перевірки з урахуванням контексту.</span></footer>
+</body></html>"""
+
+
+def select(name, label, options, params):
+    tags = "".join(f'<option value="{e(value)}"{" selected" if str(value) == params.get(name, "") else ""}>'
+                   f'{e(title)}</option>' for value, title in options)
+    return f'<label>{e(label)}<select name="{name}">{tags}</select></label>'
+
+
+def box(p, label):
+    return f'<input type="search" aria-label="Пошук" name="q" maxlength="240" placeholder="{label}" value="{e(p.get("q"))}">'
+
+
+def navigation(path, p, count):
+    pos = library.number(p.get("page", ""))
+    pages = (count + 11) // 12
+    if pages <= 1:
+        return ""
+    back = f'<a href="{link(path,p,page=pos-1)}">← Назад</a>' if pos > 1 else "<span></span>"
+    more = f'<a href="{link(path,p,page=pos+1)}">Далі →</a>' if pos < pages else "<span></span>"
+    return f'<div class="pager">{back}<span>{pos} з {pages}</span>{more}</div>'
+
+
+def highlight(facts, short=False):
+    text, ref = facts.get("quote", ""), facts.get("reference", "")
+    if not text:
+        return "Поточного збігу немає."
+    if not ref or ref not in text:
+        return e(text)
+    before, _, after = text.partition(ref)
+    if short:
+        before = ("…" if len(before) > 85 else "") + before[-85:]
+        after = after[:100] + ("…" if len(after) > 100 else "")
+    return e(before) + "<mark>" + e(ref) + "</mark>" + e(after)
+
+
+def card(r):
+    facts = r["current"] or {}
+    title = e(r["source"])
+    dest = f'/case/{e(r["id"])}'
+    badge = '<span class="journal">З журналом</span>' if r["history"] else ""
+    return f"""<article class="card">
+<div class="line"><small class="mono">{e(r['id'])}</small>{badge}<span class="tag">{e(r['label'])}</span></div>
+<h2><a href="{dest}">{title} <span>· ст. {e(r["article"])}</span></a></h2>
+<p class="relation">Посилання на акт «{e(r['target'])}»</p>
+<p class="excerpt">{highlight(facts, True)}</p>
+<div class="line meta"><span>Редакція документа від {when(facts.get('source_edition'))}</span>
+<span>Згаданий акт втратив чинність {when(r['event'])}</span><a class="push" href="{dest}">Докази →</a></div>
+</article>"""
+
+
+def empty(path):
+    return f'<div class="card"><h2>Збігів немає</h2><a href="{path}">Очистити фільтри</a></div>'
+
+
+def registry(db, p):
+    count, docs, targets = library.counts(db, p)
+    def pick(by, label):
+        options = [("", "Усі акти")] + [(r["id"], (r["title"] or str(r["id"])) + f' · {r["n"]}')
+                                        for r in library.groups(db, {}, by)]
+        return select(by, label, options, p)
+
+    group = p.get("group", "")
+    tabs = "".join(f'<a href="{link("/",p,group=k,page=None)}" class="{"selected" if k == group else ""}">{v}</a>'
+                   for k, v in [("", "Список"), ("doc", "За джерелом"), ("target", "На що посилаються")])
+    search = box(p, "Назва, номер, фраза або ID…")
+    statuses = select("status", "Стан перевірки", [("", "Усі стани"), *STATUS.items()], p)
+    queue = select("queue", "Облік", [("", "Усі знахідки"), ("registered", "З журналом"),
+                                      ("automatic", "Автоматичні")], p)
+    period = select("period", "Дата редакції джерела", [("", "Усі дати"), ("before", "До втрати чинності"),
+                    ("on", "У день втрати чинності"), ("after", "Після втрати чинності"),
+                    ("since", "У цей день або пізніше")], p)
+    sort = select("sort", "Порядок", [("case", "Спочатку з журналом"), ("recent", "Новіші редакції"),
+                                     ("event", "За датою втрати чинності ↓"), ("article", "За статтею")], p)
+    side = f"""<aside><form class="filters" action="/" method="get">
+<div class="line"><h2>Фільтри</h2><a class="push" href="/">Скинути</a></div>
+{search}{pick('doc', 'Акт-джерело')}{pick('target', 'На який акт посилається')}
+<label>Стаття<input name="article" value="{e(p.get('article'))}" placeholder="Наприклад, 41 або 26-1"></label>
+{statuses}{queue}{period}{sort}<input type="hidden" name="group" value="{e(group)}">
+<button>Застосувати</button></form></aside>"""
+    if group in ("doc", "target"):
+        items = []
+        for g in library.groups(db, p, group):
+            href = link("/", p, **{group: g["id"], "page": None, "group": None})
+            items.append(f'<a class="group" href="{href}"><span>{e(g["title"] or g["id"])}'
+                         f'<small>{e(g["nreg"])}</small></span><b>{g["n"]} →</b></a>')
+        results = "".join(items)
+    else:
+        results = "".join(map(card, library.findings(db, p))) + navigation("/", p, count)
+    return page("Знахідки", f"""
+<div class="hero"><div><h1>Можливі неузгодженості</h1>
+<p>Посилання на акти, для яких у картці ВРУ зафіксовано втрату чинності.</p></div>
+<a class="button" href="{link('/cases.csv',p)}">↓ CSV вибірки</a></div>
+<div class="layout">{side}<section>
+<div class="summary"><span><strong>{count}</strong> знахідок</span><span><strong>{docs}</strong> джерел</span>
+<span><strong>{targets}</strong> згаданих актів</span></div>
+<div class="tabs">{tabs}</div>{results or empty('/')}</section></div>""")
+
+
+def explanation(db, r):
+    facts = r["current"] or {}
+    basis = []
+    for nreg in r["basis"]:
+        law = db.execute("SELECT title, number FROM law WHERE nreg=?", (nreg,)).fetchone()
+        name = f"№ {law['number']} «{law['title']}»" if law and law["number"] else nreg
+        basis.append(external(source(nreg), name))
+    links = "<p>Підстава за даними ВРУ — " + ", ".join(basis) + ".</p>" if basis else ""
+    day = facts.get("source_edition")
+    if not day:
+        note = "Для повторної перевірки бракує даних про редакцію."
+    elif not facts.get("matched"):
+        note = f"У редакції від {when(day)} перевірка не виявила цього посилання."
+    else:
+        timing = ("Ця редакція передує втраті чинності згаданим актом." if day < r["event"] else
+                  "На дату цієї редакції згаданий акт уже втратив чинність." if day > r["event"] else
+                  "Обидві дати збігаються.")
+        note = (f"Стаття {e(r['article'])} у редакції документа від <b>{when(day)}</b> "
+                f"містить посилання на цей акт. {timing}")
+    return (f"<p>Акт «{e(r['target'])}» <b>втратив чинність {when(r['event'])}</b>.</p>"
+            f"<p>{note}</p>{links}")
+
+
+def detail(db, name):
+    item = db.execute("SELECT evidence FROM finding WHERE id=? OR slug=?", (name, name)).fetchone()
+    if not item:
+        raise LookupError
+    r = json.loads(item["evidence"])
+    facts = r["current"] or {}
+    article = e(r["article"])
+    panels = []
+    for side, label in (("source", "Де знайшли посилання"), ("target", "На що посилається стаття")):
+        key = r[side+"_id"]
+        day = facts.get(side+"_edition")
+        doc = db.execute("SELECT * FROM law WHERE id=?", (key,)).fetchone()
+        url = facts.get(side+"_url", "")
+        local = ""
+        if doc and day == doc["edition"]:
+            loc = ""
+            if side == "source" and facts.get("line"):
+                line = facts["line"]
+                if line <= len(doc["body"].splitlines()):
+                    loc = f'?line={line}#L{line}'
+            local = f'<a href="/law/{key}{loc}">Читати локально →</a>'
+        role = "doc" if side == "source" else "target"
+        panels.append(f"""<div class="card"><div class="eyebrow">{label} · {e(doc['nreg'] if doc else key)}</div>
+<h2>{e(r[side])}</h2><p>{external(url,"Редакція "+when(day))}</p>
+<p>{local}</p><a href="/?{role}={key}">Знахідки за цим актом →</a></div>""")
+    timeline = []
+    for d in reversed(r["history"]):
+        note = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", d["note"])
+        timeline.append(f"""<div class="step"><b>{e(STATUS[d['status']])}</b> · {when(d["on"])}<p>{e(d["reviewer"])}</p>
+<p>{e(note)}</p>
+{external(d["evidence"], "Доказ")}<details><summary>Зафіксований уривок</summary><p>{e(d["quote"])}</p></details></div>""")
+    raw = ""
+    if facts.get("anchor"):
+        url = f'https://data.rada.gov.ua/ogd/zak/perv/text/d{r["source_id"]}.htm#{facts["anchor"]}'
+        raw = external(url, "Абзац у файлі ВРУ")
+    return page(r["id"], f"""<div class="detail">
+<a href="/">← До реєстру</a><div class="line"><strong class="mono">{e(r['id'])}</strong><span class="tag">{e(r["label"])}</span></div>
+<h1>{e(r["source"])} · ст. {article}</h1>
+<div class="card"><h2>Чому це варто перевірити</h2>
+{explanation(db, r)}
+<blockquote>{highlight(facts)}</blockquote>
+<p>{raw}</p><p class="meta">Дата редакції стосується всього документа. Вона не вказує, коли додали посилання. Історичні згадки й перехідні правила можуть пояснювати його наявність.</p></div>
+<div class="twins">{''.join(panels)}</div>
+<div class="card"><h2>Журнал справи</h2>{''.join(timeline) or '<p>Збіг виявлено автоматично. Рішень рецензента поки немає.</p>'}
+<details><summary>Ідентифікатори й контрольні суми</summary>
+<p>Ключ <code>{e(r['key'])}</code></p><p>Джерело · SHA-256 <code>{e(facts.get("source_sha256"))}</code></p>
+<p>Пов’язаний акт · SHA-256 <code>{e(facts.get("target_sha256"))}</code></p></details></div></div>""")
+
+
+def laws(db, p):
+    count, results = library.search(db, p)
+    fields = select("fields", "Шукати у", [("", "Назвах і повних текстах"), ("title", "Назвах і номерах")], p)
+    state = select("state", "Стан за карткою", [("", "Усі стани"), *STATES.items()], p)
+    related = select("cases", "Зв’язок зі справами", [("", "Усі акти"), ("yes", "Є у знахідках")], p)
+    search = box(p, "Фраза, назва або номер…")
+    items = []
+    for row in results:
+        snippet = e(row["snippet"]).replace("\x01", "<mark>").replace("\x02", "</mark>")
+        items.append(f"""<article class="card">
+<div class="line meta"><b>{e(row['nreg'])}</b> · {when(row['edition'])} <span class="tag">{e(STATES.get(row['status'], '—'))}</span></div>
+<h2><a href="/law/{row['id']}">{e(row['title'])}</a></h2>
+<p>{snippet}</p><div class="line meta"><span>Знахідок · {row['n']}</span>
+<a class="push" href="/law/{row['id']}">Читати →</a></div></article>""")
+    total = db.execute("SELECT count(*) FROM law").fetchone()[0]
+    return page("Тексти актів", f"""<div class="hero"><div><h1>Тексти актів</h1>
+<p>Пошук у первинних актах ВРУ. Для точного збігу введіть номер, наприклад 675-19.</p></div></div>
+<div class="layout"><aside><form class="filters" action="/laws">
+<div class="line"><h2>Пошук</h2><a class="push" href="/laws">Скинути</a></div>
+{search}{fields}{state}{related}<button>Знайти</button></form></aside>
+<section><div class="summary"><span><strong>{num(count)}</strong> з {num(total)} актів</span></div>
+{''.join(items) or empty('/laws')}{navigation("/laws",p,count)}</section></div>""", "laws")
+
+
+def law(db, key, p):
+    row = db.execute("SELECT * FROM law WHERE id=?", (key,)).fetchone()
+    if not row:
+        raise LookupError
+    lines = row["body"].splitlines()
+    current = min(library.number(p.get("line", "")), len(lines))
+    if re.fullmatch(r"\d+(?:-\d+)?", p.get("article", "")):
+        head = "Стаття " + p["article"] + "."
+        current = next((i for i, t in enumerate(lines, 1) if t.startswith(head)), 0)
+    start = max(0, current-6) if current else 0
+    end = min(start+140, len(lines))
+    text = "".join(f'<p id="L{i}"><a href="?line={i}#L{i}">{i}</a><span>{e(t)}</span></p>'
+                   for i, t in enumerate(lines[start:end], start+1))
+    prev = f'<a href="?line={max(1,start-134)}">← Попередні рядки</a>' if start else ""
+    following = f'<a href="?line={end+6}">Продовжити →</a>' if end < len(lines) else ""
+    nav = f'<div class="pager">{prev}<span>Рядки {start+1}–{end} / {len(lines)}</span>{following}</div>'
+    related = []
+    for name, title in (("doc", "У цьому акті"), ("target", "Посилаються на нього")):
+        n = library.counts(db, {name: key})[0]
+        if n:
+            related.append(f'<a href="/?{name}={key}">{title} · {n}</a>')
+    jump = f"""<form class="jump"><input name="article" aria-label="Номер статті" placeholder="Номер статті" value="{e(p.get('article'))}"><button>До статті</button></form>"""
+    url = source(row["nreg"], row["edition"].replace("-", ""))
+    notice = "" if current else '<p>Такого заголовка статті у тексті не знайдено.</p>'
+    return page(row["nreg"], f"""<div class="detail"><a href="/laws">← Тексти актів</a>
+<h1>{e(row["title"])}</h1>
+<p>{e(row["nreg"])} · {external(url, 'Редакція '+when(row["edition"]))} · {e(STATES.get(row["status"]))}</p>
+<div class="line">{' &nbsp; '.join(related)}{jump}</div>
+<p class="meta">Текстовий витяг з HTML Верховної Ради України. Оформлення, зображення та структура таблиць можуть відрізнятися.</p>
+{notice}{nav}<article class="card law">{text}</article>{nav}</div>""", "laws")
+
+
+def route(db, url):
+    parts = urlsplit(url)
+    params = {k: v[:240] for k, v in parse_qsl(parts.query, max_num_fields=40) if k in FILTERS}
+    path = parts.path
+    if path == "/":
+        return registry(db, params)
+    if path == "/laws":
+        return laws(db, params)
+    if match := re.fullmatch(r"/case/([a-zA-Z0-9-]+)", path):
+        return detail(db, match[1])
+    if match := re.fullmatch(r"/law/([0-9]{1,10})", path):
+        return law(db, int(match[1]), params)
+    if path == "/cases.csv":
+        return b"\xef\xbb\xbf" + csv_bytes(finding_rows(library.findings(db, params, True)), FINDING_COLUMNS)
+    raise LookupError
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if self.headers.get("Host") not in {f"127.0.0.1:{self.server.server_port}",
+                                            f"localhost:{self.server.server_port}"}:
+            self.send_error(403)
+            return
+        mime = "text/html"
+        try:
+            if path == "/site.css":
+                body, mime = STYLE.read_bytes(), "text/css"
+            elif path == "/report":
+                body = Path("reports/index.html").read_bytes()
+            else:
+                with closing(library.connect(self.server.db_path)) as db:
+                    result = route(db, self.path)
+                if isinstance(result, bytes):
+                    body, mime = result, "text/csv"
+                else:
+                    body = result.encode()
+        except LookupError:
+            self.send_error(404)
+            return
+        except ValueError:
+            self.send_error(400)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if mime == "text/csv":
+            self.send_header("Content-Disposition", 'attachment; filename="findings.csv"')
+        if path != "/report":
+            self.send_header("Content-Security-Policy",
+                             "default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, fmt, *args):
+        # Avoid recording search queries in server logs.
+        pass
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("serve", "build", "check"), nargs="?", default="serve")
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+    root = Path.cwd()
+    if args.action == "build" or args.action == "serve" and not library.current(root, library.DB):
+        library.build(root, library.DB)
+    if not library.current(root, library.DB):
+        raise SystemExit("Rebuild with python3 -m legislation.site build")
+    with closing(library.connect(library.DB)) as db:
+        records = db.execute("SELECT count(*) FROM law").fetchone()[0]
+        print(f"SQLite · {records} актів · {library.counts(db, {})[0]} знахідок", flush=True)
+    if args.action == "serve":
+        with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+            server.db_path = library.DB
+            print(f"http://127.0.0.1:{server.server_port}/", flush=True)
+            server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

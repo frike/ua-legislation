@@ -1,0 +1,95 @@
+"""Exercise the local site offline, including ID aliases, evidence and CSV."""
+
+import csv
+import io
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from urllib.parse import urlencode
+
+from legislation import library, site
+from legislation.primary import read_index
+
+
+class SiteTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.dest = Path(tmp.name) / "index.sqlite3"
+        cls.root = Path.cwd()
+        cls.index = read_index(cls.root)
+        cls.cases = json.loads(Path("findings/index.json").read_bytes())
+        library.build(cls.root, cls.dest)
+        cls.db = library.connect(cls.dest)
+        cls.addClassCleanup(cls.db.close)
+
+    def test_rebuild_has_all_rows_and_is_read_only(self):
+        self.assertTrue(library.current(self.root, self.dest))
+        for table, count in (("law", len(self.index)), ("citation", sum(r["links"] for r in self.index.values())),
+                             ("finding", len(self.cases)), ("decision", sum(len(r["history"]) for r in self.cases))):
+            self.assertEqual(self.db.execute("SELECT count(*) FROM " + table).fetchone()[0], count)
+        with self.assertRaises(sqlite3.OperationalError):
+            self.db.execute("DELETE FROM finding")
+
+    def test_groups_filters_and_full_csv(self):
+        for by in ("doc", "target"):
+            self.assertEqual(sum(r["n"] for r in library.groups(self.db, {}, by)), len(self.cases))
+            self.assertIn('class="group"', site.route(self.db, "/?group=" + by))
+        for name, mode in (("queue", ("automatic", "registered")), ("period", ("before", "on", "after"))):
+            total = 0
+            for value in mode:
+                expected = library.counts(self.db, {name: value})[0]
+                data = site.route(self.db, "/cases.csv?" + urlencode({name: value, "page": 2}))
+                rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
+                self.assertEqual(len(rows), expected)
+                total += expected
+                if name == "period":
+                    for row in rows:
+                        edition, day = row["source_edition"], row["event"]
+                        self.assertEqual(value, "before" if edition < day else "after" if edition > day else "on")
+            self.assertEqual(total, len(self.cases) if name == "queue" else sum(bool(r["current"]) for r in self.cases))
+        case = self.cases[0]
+        params = dict(q=case["id"].lower(), status=case["status"], article=case["article"],
+                      doc=case["source_id"], target=case["target_id"])
+        self.assertEqual([r["id"] for r in library.findings(self.db, params)], [case["id"]])
+        self.assertEqual(library.counts(self.db, dict(params, article="9999999"))[0], 0)
+
+    def test_plain_language_dates_and_permalinks(self):
+        detail = site.route(self.db, "/case/UA-0005")
+        self.assertIn("втратив чинність 28.08.2025", detail)
+        self.assertNotIn("Подія в картці", detail)
+        slug = self.db.execute("SELECT slug FROM finding WHERE id='UA-0005'").fetchone()[0]
+        self.assertEqual(detail, site.route(self.db, "/case/" + slug))
+        for edition, phrase in [("2026-08-24", "уже втратив"), ("2025-08-28", "дати збігаються"),
+                                ("2024-01-01", "передує")]:
+            row = dict(current=dict(source_edition=edition, matched=True), event="2025-08-28",
+                       target="Акт <1>", basis=["4196-20"], article="41")
+            message = site.explanation(self.db, row)
+            self.assertIn(phrase, message)
+            self.assertIn("Акт &lt;1&gt;", message)
+            self.assertIn("/show/4196-20", message)
+        for r in self.cases:
+            facts = r["current"] or {}
+            if facts.get("matched") and r["scope"] == "primary":
+                body = self.db.execute("SELECT body FROM law WHERE id=?", (r["source_id"],)).fetchone()[0]
+                self.assertEqual(body.splitlines()[facts["line"]-1], facts["quote"])
+
+    def test_literal_search_and_bounded_routes(self):
+        full, _ = library.search(self.db, {"q": "України"})
+        self.assertGreater(full, 0)
+        exact, rows = library.search(self.db, {"q": "675-19"})
+        if any(r["nreg"] == "675-19" for r in self.index.values()):
+            self.assertEqual(exact, 1)
+            self.assertEqual(rows[0]["nreg"], "675-19")
+            law = site.route(self.db, f"/law/{rows[0]['id']}?line=1")
+            self.assertIn('id="L1"', law)
+        for url in ("/", "/laws"):
+            page = site.route(self.db, url + "?" + urlencode({"q": '<script>" OR *', "article": "' OR 1=1"}))
+            self.assertNotIn("<script>", page)
+            self.assertIn("&lt;script&gt;", page)
+        for url in ("/.cache/library.sqlite3", "/case/UA-0000", "/law/../../index", "/law/0"):
+            with self.assertRaises(LookupError):
+                site.route(self.db, url)
