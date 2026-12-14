@@ -110,10 +110,44 @@ def benchmark(path, target):
     }
 
 
+def verify_examples(path, results, contexts):
+    """Check observable evidence only. Context labels remain human judgments."""
+    if results["sha256"] != contexts["archive_sha256"] or contexts["target_nreg"] != TARGET:
+        raise ValueError("Different archive or target")
+    with ZipFile(path) as archive:
+        for record in contexts["examples"]:
+            name = f"d{record['dokid']}.htm"
+            html = archive.read(name).decode("utf-8-sig")
+            start = f'name="{record["anchor"]}"></a>'
+            if html.count(start) != 1:
+                raise ValueError(f"Missing or ambiguous anchor in {name}")
+            fragment = html.split(start, 1)[1].split("</p>", 1)[0].strip()
+            parser = Signals()
+            parser.feed(f"<body>{fragment}</body>")
+            parser.close()
+            if (hashlib.sha256(fragment.encode()).hexdigest() != record["fragment_sha256"]
+                    or parser.links != 1
+                    or parser.has_title(results["target"]["aliases"]) != record["title_match"]):
+                raise ValueError(f"Evidence mismatch for {record['source']}")
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("zip", type=Path)
+    cli.add_argument("--verify", action="store_true", help="Replay the original dated experiment")
     args = cli.parse_args()
-    watch = json.loads(Path("watchlist.json").read_bytes())
-    target = next(item for item in watch if item["nreg"] == TARGET)
-    print(json.dumps(benchmark(args.zip, target), ensure_ascii=False, indent=2))
+    if args.verify:
+        folder = Path("docs/evidence")
+        expected = json.loads((folder / "benchmark-2026-12-11.json").read_bytes())
+        contexts = json.loads((folder / "contexts.json").read_bytes())
+        result = benchmark(args.zip, expected["target"])
+        if result["sha256"] != expected["sha256"]:
+            raise SystemExit("Different ZIP snapshot. Run without --verify to measure a new snapshot.")
+        if result != expected:
+            raise SystemExit("Different result on the same input")
+        verify_examples(args.zip, result, contexts)
+        print(f"Перевірено документів — {result['documents']}, прикладів — {len(contexts['examples'])}")
+    else:
+        watch = json.loads(Path("watchlist.json").read_bytes())
+        target = next(item for item in watch if item["nreg"] == TARGET)
+        print(json.dumps(benchmark(args.zip, target), ensure_ascii=False, indent=2))

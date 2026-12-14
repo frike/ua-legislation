@@ -1,0 +1,77 @@
+{
+  "archive_sha256": "1fec718a0a3813c915d38a0c70ddf59980b33704568f37bf23e04353fa30b869",
+  "target_nreg": "436-15",
+  "status": "proposed_for_review",
+  "examples": [
+    {
+      "dokid": 9252,
+      "anchor": "n46",
+      "provision": "ст. 4",
+      "source": "https://data.rada.gov.ua/ogd/zak/perv/text/d9252.htm#n46",
+      "fragment_sha256": "9562b30e44aa7fed253435c276e4fb31bfedbde90715bdba792e860aec8fe872",
+      "title_match": true,
+      "suggested_context": "review",
+      "reason": "Кодекс перелічено серед актів, які регулюють видавничу справу. Перевірити перехідні норми."
+    },
+    {
+      "dokid": 543049,
+      "anchor": "n174",
+      "provision": "ст. 17, п. 3",
+      "source": "https://data.rada.gov.ua/ogd/zak/perv/text/d543049.htm#n174",
+      "fragment_sha256": "bc829da093ad3fd91a925c0eb5fda75fec58491e69d4bf6c139740695f5a81d8",
+      "title_match": true,
+      "suggested_context": "repeal",
+      "reason": "Норма прямо встановлює втрату чинності Кодексом. Сам факт посилання тут очікуваний."
+    },
+    {
+      "dokid": 543049,
+      "anchor": "n175",
+      "provision": "ст. 17, п. 4",
+      "source": "https://data.rada.gov.ua/ogd/zak/perv/text/d543049.htm#n175",
+      "fragment_sha256": "9e143aae7c10f8b54c307a4bc3aec892763ae23269af3cb744db5c842cebed4e",
+      "title_match": true,
+      "suggested_context": "transition",
+      "reason": "Перехідне правило про незастосування конкретного положення. Потрібна окрема перевірка сфери та строку дії."
+    },
+    {
+      "dokid": 447700,
+      "anchor": "n246",
+      "provision": "ст. 2, ч. 1",
+      "source": "https://data.rada.gov.ua/ogd/zak/perv/text/d447700.htm#n246",
+      "fragment_sha256": "566495b3b20ee9213852d80856a5464d5ff3ab494e3ca7bcba4c5a7fd5c6f820",
+      "title_match": false,
+      "suggested_context": "review",
+      "reason": "Спільна назва двох кодексів у переліку джерел. Зіставити з чинною редакцією."
+    },
+    {
+      "dokid": 447700,
+      "anchor": "n99",
+      "provision": "ст. 9, ч. 2",
+      "source": "https://data.rada.gov.ua/ogd/zak/perv/text/d447700.htm#n99",
+      "fragment_sha256": "8fa8964d5cc38568131a7b57d226c483f6938320416c09378c734fe08f45dce4",
+      "title_match": false,
+      "suggested_context": "review",
+      "reason": "Спільне посилання у нормі про права та обов’язки постачальника послуг."
+    },
+    {
+      "dokid": 447700,
+      "anchor": "n147",
+      "provision": "ст. 11, ч. 7",
+      "source": "https://data.rada.gov.ua/ogd/zak/perv/text/d447700.htm#n147",
+      "fragment_sha256": "6d5aaabbaac9c204fa94d2c5c62e9fc9ed2cf7276af58252b2719e08cf779b5d",
+      "title_match": false,
+      "suggested_context": "review",
+      "reason": "Спільне посилання у нормі про договір. Уточнити застосовність у часі."
+    },
+    {
+      "dokid": 453145,
+      "anchor": "n1761",
+      "provision": "ст. 41, ч. 1",
+      "source": "https://data.rada.gov.ua/ogd/zak/perv/text/d453145.htm#n1761",
+      "fragment_sha256": "9cc5039ac6eff6169487677f1f5e4135bae65bea650c66be0996d0540f207c04",
+      "title_match": false,
+      "suggested_context": "review",
+      "reason": "Згадані два кодекси. Звірити спеціальні правила закупівель і дату договору."
+    }
+  ]
+}
