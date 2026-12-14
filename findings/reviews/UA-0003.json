@@ -1,0 +1,22 @@
+{
+  "key": "repealed:447700:9:119467:2025-08-28",
+  "history": [
+    {
+      "on": "2026-12-14",
+      "status": "needs_review",
+      "note": "Норма про права та обов’язки постачальника послуг проміжного характеру посилається на обидва кодекси.",
+      "reviewer": "ua-legislation · автоматична перевірка",
+      "evidence": "https://data.rada.gov.ua/laws/show/675-19/ed20240101.txt",
+      "fingerprint": "dba0ed09a4834efb7856fdefaf984b8aa4cf9a4bf24f9cb9db13c5ac6a246d33",
+      "matched": true,
+      "source_edition": "2024-01-01",
+      "target_edition": "2025-08-28",
+      "source_url": "https://data.rada.gov.ua/laws/show/675-19/ed20240101.txt",
+      "target_url": "https://data.rada.gov.ua/laws/show/436-15/ed20250828.txt",
+      "source_sha256": "680bf300f5b157dc950bca10e05980cc44c6efa4f603e1aad724ae7e820b52a5",
+      "target_sha256": "10a905cebe22c33fce53048f044a454077bd31521b0cc858e03bcb7f9b298bec",
+      "line": 125,
+      "quote": "2. Права та обов'язки постачальника послуг проміжного характеру в інформаційній сфері визначаються договором про надання таких послуг, Цивільним та Господарським кодексами України, положеннями цього Закону та законодавством у сферах електронних комунікацій та радіочастотного спектра."
+    }
+  ]
+}

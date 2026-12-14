@@ -1,0 +1,22 @@
+{
+  "key": "repealed:453145:41:119467:2025-08-28",
+  "history": [
+    {
+      "on": "2026-12-14",
+      "status": "needs_review",
+      "note": "Частина 1 містить спільне посилання у редакції від 24.08.2026, датованій після втрати чинності Господарським кодексом.",
+      "reviewer": "ua-legislation · автоматична перевірка",
+      "evidence": "https://data.rada.gov.ua/laws/show/922-19/ed20260824.txt",
+      "fingerprint": "36f356dc22c93530d04f1932dcdf5a23765a58eea5fa74c3d83493dae0010b20",
+      "matched": true,
+      "source_edition": "2026-08-24",
+      "target_edition": "2025-08-28",
+      "source_url": "https://data.rada.gov.ua/laws/show/922-19/ed20260824.txt",
+      "target_url": "https://data.rada.gov.ua/laws/show/436-15/ed20250828.txt",
+      "source_sha256": "b36218091d7d4b491986de55d3ccdb6128f8d331c720623045df7ff4e42a1412",
+      "target_sha256": "10a905cebe22c33fce53048f044a454077bd31521b0cc858e03bcb7f9b298bec",
+      "line": 1211,
+      "quote": "1. Договір про закупівлю укладається відповідно до норм Цивільного та Господарського кодексів України з урахуванням особливостей, визначених цим Законом."
+    }
+  ]
+}

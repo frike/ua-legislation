@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from legislation.__main__ import sync
+from legislation.cases import catalogue, decide, observation
 from legislation.checks import body, scan
 from legislation.mirror import load_acts, register, render, update
 from legislation.rada import Act, Client, digest, metadata, normalize, validate_watchlist
@@ -76,6 +77,18 @@ class SourceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 normalize(raw, "1")
 
+    @patch("legislation.rada.time.sleep")
+    @patch("legislation.rada.urlopen", side_effect=TimeoutError())
+    def test_timeout_budget_does_not_replace_cache(self, request, sleep):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "prior").write_bytes(b"saved")
+            with self.assertRaises(TimeoutError):
+                Client(root).read("prior", "text/plain", bytes)
+            self.assertEqual(request.call_count, 3)
+            self.assertEqual(sleep.call_count, 2)
+            self.assertEqual((root / "prior").read_bytes(), b"saved")
+
     @patch("legislation.rada.urlopen")
     def test_rejects_wrong_card_before_caching(self, request):
         response = request.return_value.__enter__.return_value
@@ -126,13 +139,15 @@ class ReferenceTests(unittest.TestCase):
             root = Path(tmp)
             path = root / "findings/reviews/UA-0005.json"
             path.parent.mkdir(parents=True)
-            data = json.dumps({"key": hit.key, "fingerprint": hit.fingerprint,
-                               "status": "dismissed", "note": "Historical reference."})
+            facts = observation(hit.key, self.acts, hit)
+            case = decide({"key": hit.key}, facts, "needs_review", "Question", "Test", "2026-01-01")
+            data = json.dumps(decide(case, facts, "dismissed", "Historical reference.",
+                                     "Test", "2026-01-02", facts["source_url"]))
             path.write_text(data)
-            self.assertIn("Відхилено", register(root, {hit.key: hit}))
+            self.assertIn("Відхилено", register(catalogue(root, self.acts, {hit.key: hit})))
             self.acts[1] = example(1, "Стаття 4. Зміни\n" + CLAUSE)
-            self.assertIn("повторна перевірка", register(root, scan(self.acts, WATCH)))
-            self.assertIn("UA-0005", register(root, {}))
+            self.assertIn("повторна перевірка", register(catalogue(root, self.acts, scan(self.acts, WATCH))))
+            self.assertIn("UA-0005", register(catalogue(root, self.acts, {})))
             self.assertEqual(path.read_text(), data)
 
     def test_sync_idempotence_and_failed_fetch(self):

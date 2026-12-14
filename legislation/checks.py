@@ -83,7 +83,7 @@ def scan(acts, watch):
     for item in watch:
         act = acts[item["dokid"]]
         if act.meta["repealed_on"] and item.get("aliases"):
-            names = "|".join(re.escape(s) for s in item["aliases"])
+            names = "|".join(re.escape(s) for s in item["aliases"] + item.get("joint_aliases", []))
             targets[act.key] = re.compile(rf"(?<!\w)({names})(?!\w)", re.IGNORECASE)
 
     results = {}

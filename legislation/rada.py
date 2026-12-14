@@ -25,8 +25,10 @@ def validate_watchlist(items):
             raise ValueError("Invalid dokid")
         if not re.fullmatch(r"[\w-]+(?:/[\w-]+)*", item["nreg"]):
             raise ValueError("Invalid nreg")
-        if not all(isinstance(s, str) and s.strip() for s in item.get("aliases", [])):
-            raise ValueError("Empty alias")
+        for field in ("aliases", "joint_aliases"):
+            aliases = item.get(field, [])
+            if not isinstance(aliases, list) or not all(isinstance(s, str) and s.strip() for s in aliases):
+                raise ValueError("Invalid alias")
     return items
 
 
@@ -46,6 +48,7 @@ class Client:
         self.offline = offline
         self.last_request = None
         self.remaining = 180_000_000
+        self.timeout_retries = 2
 
     def read(self, path, mime, parse):
         local = self.cache / path
@@ -58,10 +61,18 @@ class Client:
         if limit <= 0:
             raise ValueError("Run download budget exhausted")
         request = Request(API + quote(path), headers={"User-Agent": "OpenData"})
-        with urlopen(request, timeout=90) as response:
-            if response.status != 200 or response.headers.get_content_type() != mime:
-                raise ValueError(f"Unexpected response for {path}")
-            data = response.read(limit + 1)
+        try:
+            with urlopen(request, timeout=60) as response:
+                if response.status != 200 or response.headers.get_content_type() != mime:
+                    raise ValueError(f"Unexpected response for {path}")
+                data = response.read(limit + 1)
+        except TimeoutError:
+            if not self.timeout_retries:
+                raise
+            self.timeout_retries -= 1
+            # A partial response may already have consumed bandwidth.
+            self.remaining -= limit
+            return self.read(path, mime, parse)
         if len(data) > limit:
             raise ValueError(f"Download limit exceeded for {path}")
         self.remaining -= len(data)

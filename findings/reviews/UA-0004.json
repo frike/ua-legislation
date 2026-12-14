@@ -1,0 +1,22 @@
+{
+  "key": "repealed:447700:11:119467:2025-08-28",
+  "history": [
+    {
+      "on": "2026-12-14",
+      "status": "needs_review",
+      "note": "Частина 7 описує порядок укладення та виконання електронного договору з посиланням на обидва кодекси.",
+      "reviewer": "ua-legislation · автоматична перевірка",
+      "evidence": "https://data.rada.gov.ua/laws/show/675-19/ed20240101.txt",
+      "fingerprint": "e5af2d6d7cda657f14e0f8a0b8465054ec39f51b4d6bf58f16981542485e87e8",
+      "matched": true,
+      "source_edition": "2024-01-01",
+      "target_edition": "2025-08-28",
+      "source_url": "https://data.rada.gov.ua/laws/show/675-19/ed20240101.txt",
+      "target_url": "https://data.rada.gov.ua/laws/show/436-15/ed20250828.txt",
+      "source_sha256": "680bf300f5b157dc950bca10e05980cc44c6efa4f603e1aad724ae7e820b52a5",
+      "target_sha256": "10a905cebe22c33fce53048f044a454077bd31521b0cc858e03bcb7f9b298bec",
+      "line": 180,
+      "quote": "7. Електронний договір укладається і виконується в порядку, передбаченому Цивільним та Господарським кодексами України, а також іншими актами законодавства."
+    }
+  ]
+}

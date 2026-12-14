@@ -149,5 +149,6 @@ if __name__ == "__main__":
         print(f"Перевірено документів — {result['documents']}, прикладів — {len(contexts['examples'])}")
     else:
         watch = json.loads(Path("watchlist.json").read_bytes())
-        target = next(item for item in watch if item["nreg"] == TARGET)
+        item = next(item for item in watch if item["nreg"] == TARGET)
+        target = {key: item[key] for key in ("dokid", "nreg", "aliases")}
         print(json.dumps(benchmark(args.zip, target), ensure_ascii=False, indent=2))

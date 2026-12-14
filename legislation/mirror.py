@@ -7,12 +7,7 @@ from urllib.parse import quote
 from .checks import body, scan
 from .rada import Act, digest, normalize
 
-STATUS = {
-    "needs_review": "Потребує перевірки",
-    "confirmed": "Підтверджено рецензентом",
-    "dismissed": "Відхилено з поясненням",
-    "resolved": "Вирішено",
-}
+from .cases import catalogue as case_rows, STATUS
 
 
 def encoded(data):
@@ -67,49 +62,46 @@ def catalogue(acts):
     return "\n".join(lines).rstrip() + "\n"
 
 
-def register(root, hits):
+def register(rows):
     lines = [
-        "# Посилання, які варто перевірити", "",
-        "Збіг означає, що в тексті згадано акт, який втратив чинність. "
-        "Правові наслідки та можливі винятки потребують окремої оцінки.", "",
-        f"Збігів у поточних редакціях — {len(hits)}.", "",
+        "# Реєстр можливих неузгодженостей", "",
+        "У кожній справі окремо зафіксовано спостереження й оцінку. Згадка акта, який "
+        "втратив чинність, може мати історичне або перехідне пояснення. "
+        "Відсутність збігу після оновлення не закриває справу.", "",
+        "[Дані JSON](index.json) · [Як перевірити й закрити справу](../CONTRIBUTING.md) · "
+        "[Звіти](../reports/README.md)", "",
+        "| Справа | Джерело | Стан | Рішень і спостережень |",
+        "| --- | --- | --- | ---: |",
     ]
-    reviews = {}
-    for path in sorted((root / "findings/reviews").glob("*.json")):
-        record = json.loads(path.read_bytes())
-        key = record["key"]
-        if key in reviews or record["status"] not in STATUS or not record["note"].strip():
-            raise ValueError(f"Invalid or duplicate review in {path}")
-        reviews[key] = (path, record)
-
-    for key, hit in hits.items():
-        name, status, note = key, STATUS["needs_review"], ""
-        if key in reviews:
-            path, review = reviews.pop(key)
-            name = f"[{path.stem}](reviews/{path.name})"
-            status = (STATUS[review["status"]] if review["fingerprint"] == hit.fingerprint
-                      else "Редакція змінилася, потрібна повторна перевірка")
-            note = review["note"]
-        a, b = hit.source.meta, hit.target.meta
-        grounds = ", ".join(f"[{law}](https://zakon.rada.gov.ua/laws/show/{quote(law)})"
-                            for law in b["basis"])
-        lines.extend([
-            f"## {name} · {status}", "",
-            f"**[{a['title']}](../acts/{a['dokid']}/text.txt#L{hit.line}), "
-            f"стаття {hit.article}** · [Редакція від {a['edition']}]({a['source']})", "",
-            f"> {hit.passage.replace(hit.reference, '**' + hit.reference + '**', 1)}", "",
-            f"[{b['title']}]({b['source']}) втратив чинність {b['repealed_on']}. "
-            f"Підстава — {grounds}.", "",
-        ])
-        if note:
-            lines.extend([note, ""])
-        lines.extend([f"Ключ \x60{key}\x60 · Відбиток \x60{hit.fingerprint}\x60", ""])
-
-    if reviews:
-        lines.extend(["## Раніше зареєстровані випадки без поточного збігу", "",
-                      "Відсутність збігу не означає автоматичного вирішення.", ""])
-        for path, _ in reviews.values():
-            lines.append(f"- [{path.stem}](reviews/{path.name})")
+    for row in rows:
+        key = row["id"]
+        lines.append(f"| [{key}](#{key.lower().replace(':', '')}) | {row['source']} · ст. {row['article']} "
+                     f"| {row['label']} | {len(row['history'])} |")
+    for row in rows:
+        facts = row["current"]
+        history = row["history"]
+        key = row["id"]
+        lines.extend(["", f"## {key}", "", f"**{row['label']}**", ""])
+        if facts:
+            anchor = f"#L{facts['line']}" if facts["line"] else ""
+            lines.extend([
+                f"[{row['source']} · ст. {row['article']}](../acts/{row['source_id']}/text.txt{anchor}) · "
+                f"[Редакція {facts['source_edition']}]({facts['source_url']})", "",
+                f"[{row['target']} · редакція {facts['target_edition']}]({facts['target_url']}) · "
+                f"подія втрати чинності у справі від {row['event']}.", "",
+            ])
+            if row["basis"]:
+                lines += ["Підстава — " + ", ".join(
+                    f"[{law}](https://zakon.rada.gov.ua/laws/show/{quote(law)})"
+                    for law in row["basis"]), ""]
+            if facts["quote"]:
+                lines.extend([f"> {facts['quote']}", ""])
+        if history:
+            lines += [f"[Хронологія та відбитки обох текстів](reviews/{key}.json)", ""]
+            for item in history:
+                lines += [f"- {item['on']} · {STATUS[item['status']]} · {item['note']}"]
+            lines += [""]
+        lines += [f"Ключ `{row['key']}`", ""]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -117,7 +109,9 @@ def render(root, acts, watch):
     hits = scan(acts, watch)
     result = {path: data for act in acts.values() for path, data in files(act).items()}
     result[Path("acts/README.md")] = catalogue(acts).encode()
-    result[Path("findings/README.md")] = register(root, hits).encode()
+    cases = case_rows(root, acts, hits)
+    result[Path("findings/README.md")] = register(cases).encode()
+    result[Path("findings/index.json")] = encoded(cases)
     return result
 
 
