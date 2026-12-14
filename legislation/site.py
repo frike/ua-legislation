@@ -14,13 +14,14 @@ from .analytics import FINDING_COLUMNS, csv_bytes, finding_rows
 from .cases import STATUS
 from .categories import TYPES
 from .editions import source
+from .issues import RULES
 
 STYLE = Path(__file__).with_name("site.css")
 STATES = {0: "Не визначено", 1: "Втратив чинність", 2: "Набирає чинності", 3: "Дію зупинено",
           4: "Дію відновлено", 5: "Чинний", 6: "Не набрав чинності", 7: "Не застосовується в Україні",
           8: "Частково набрав чинності", 9: "Втратив чинність крім окремих положень"}
 FILTERS = ("doc", "target", "article", "status", "queue", "period", "sort", "q",
-           "group", "page", "state", "fields", "cases", "line", "category", "namesake")
+           "group", "page", "state", "fields", "cases", "line", "category", "namesake", "rule")
 
 
 def e(value):
@@ -104,8 +105,14 @@ def highlight(facts, short=False):
 
 
 def type_link(r):
+    if r["rule"] != "repealed":
+        return f'<a class="kind" href="{link("/", {}, rule=r["rule"])}">{e(r["rule_label"])}</a>'
     kind = r["classification"]
     return f'<a class="kind" href="{link("/", {}, category=kind["code"])}">{e(kind["label"])}</a>'
+
+
+def second_quote(other, short=False):
+    return highlight(dict(quote=other.get("target_quote", ""), reference=other.get("target_reference", "")), short)
 
 
 def card(r):
@@ -114,6 +121,23 @@ def card(r):
     dest = f'/case/{e(r["id"])}'
     badge = '<span class="journal">З журналом</span>' if r["history"] else ""
     namesake = '<span class="twin">Є однойменний акт</span>' if r["namesakes"] else ""
+    if r["rule"] != "repealed":
+        other = facts.get("comparison", {})
+        pair = ""
+        if other.get("target_quote"):
+            pair = f'<p class="excerpt second">{second_quote(other, True)}</p>'
+        heading = f'«{e(other["term"])}»' if other.get("term") else f'{title} · ст. {e(r["article"])}'
+        if other.get("term"):
+            context = f'{title} · ст. {e(r["article"])} ↔ {e(r["target"])} · ст. {e(other["target_article"])}'
+        else:
+            context = e(other.get("summary", "Поточного збігу немає."))
+        return f"""<article class="card">
+<div class="line"><small class="mono">{e(r['id'])}</small>{type_link(r)}{badge}<span class="tag">{e(r['label'])}</span></div>
+<h2><a href="{dest}">{heading}</a></h2>
+<p class="relation">{context}</p>
+<p class="excerpt">{highlight(facts, True)}</p>{pair}
+<div class="line meta"><a class="push" href="{dest}">Перевірити в тексті →</a></div>
+</article>"""
     return f"""<article class="card">
 <div class="line"><small class="mono">{e(r['id'])}</small>{type_link(r)}{namesake}{badge}<span class="tag">{e(r['label'])}</span></div>
 <h2><a href="{dest}">{title} <span>· ст. {e(r["article"])}</span></a></h2>
@@ -129,7 +153,9 @@ def empty(path):
 
 
 def registry(db, p):
-    count, docs, targets = library.counts(db, p)
+    count = library.counts(db, p)[0]
+    breakdown = library.groups(db, p, "rule")
+    in_text = sum(item["n"] for item in breakdown if item["id"] != "repealed")
     def pick(by, label):
         options = [("", "Усі акти")] + [(r["id"], (r["title"] or str(r["id"])) + f' · {r["n"]}')
                                         for r in library.groups(db, {}, by)]
@@ -137,10 +163,12 @@ def registry(db, p):
 
     group = p.get("group", "")
     tabs = "".join(f'<a href="{link("/",p,group=k,page=None)}" class="{"selected" if k == group else ""}">{v}</a>'
-                   for k, v in [("", "Список"), ("category", "За типом"), ("doc", "За джерелом"),
-                                ("target", "На що посилаються")])
+                   for k, v in [("", "Список"), ("rule", "За проблемою"), ("category", "За роллю посилання"),
+                                ("doc", "За джерелом"), ("target", "З чим порівнюємо")])
     search = box(p, "Назва, номер, фраза або ID…")
-    category = select("category", "Тип посилання", [("", "Усі типи"),
+    rule = select("rule", "Що виявлено", [("", "Усі знахідки"), ("text", "Проблеми в тексті"),
+                  *((code, item[0]) for code, item in RULES.items())], p)
+    category = select("category", "Роль посилання", [("", "Усі типи"),
                       *((code, item[0]) for code, item in TYPES.items())], p)
     namesake = select("namesake", "Чинний акт з такою самою назвою",
                       [("", "Усі знахідки"), ("yes", "Є в корпусі"), ("no", "У корпусі не знайдено")], p)
@@ -150,20 +178,24 @@ def registry(db, p):
     period = select("period", "Дата редакції джерела", [("", "Усі дати"), ("before", "До втрати чинності"),
                     ("on", "У день втрати чинності"), ("after", "Після втрати чинності"),
                     ("since", "У цей день або пізніше")], p)
-    sort = select("sort", "Порядок", [("case", "Спочатку з журналом"), ("recent", "Новіші редакції"),
+    sort = select("sort", "Порядок", [("issues", "Спочатку проблеми в тексті"),
+                                     ("case", "Спочатку з журналом"), ("recent", "Новіші редакції"),
                                      ("event", "За датою втрати чинності ↓"), ("article", "За статтею")], p)
     side = f"""<aside><form class="filters" action="/" method="get">
 <div class="line"><h2>Фільтри</h2><a class="push" href="/">Скинути</a></div>
-{search}{category}{namesake}{pick('doc', 'Акт-джерело')}{pick('target', 'На який акт посилається')}
+{search}{rule}{pick('doc', 'Акт-джерело')}{pick('target', 'З чим порівнюємо')}
 <label>Стаття<input name="article" value="{e(p.get('article'))}" placeholder="Наприклад, 41 або 26-1"></label>
-{statuses}{queue}{period}{sort}<input type="hidden" name="group" value="{e(group)}">
+{statuses}{sort}
+<details class="more"{" open" if any(p.get(f) for f in ("queue","period","category","namesake")) else ""}>
+<summary>Додаткові фільтри</summary>
+{category}{namesake}{period}{queue}</details><input type="hidden" name="group" value="{e(group)}">
 <button>Застосувати</button></form></aside>"""
-    if group in ("doc", "target", "category"):
+    if group in ("doc", "target", "category", "rule"):
         items = []
-        for g in library.groups(db, p, group):
+        for g in (breakdown if group == "rule" else library.groups(db, p, group)):
             href = link("/", p, **{group: g["id"], "page": None, "group": None})
             items.append(f'<a class="group" href="{href}"><span>{e(g["title"] or g["id"])}'
-                         f'<small>{e(g["description"] if group == "category" else g["nreg"])}</small>'
+                         f'<small>{e(g["description"] if group in ("category","rule") else g["nreg"])}</small>'
                          f'</span><b>{g["n"]} →</b></a>')
         results = "".join(items)
     else:
@@ -173,12 +205,12 @@ def registry(db, p):
         note = '<p class="meta help">Тип визначено автоматично за уривком. Кожну знахідку враховано один раз.</p>'
     return page("Знахідки", f"""
 <div class="hero"><div><h1>Можливі неузгодженості</h1>
-<p>Посилання на акти, для яких у картці ВРУ зафіксовано втрату чинності.</p></div>
+<p>Виключені норми, відмінності у визначеннях, повтори та застарілі посилання.</p></div>
 <a class="button" href="{link('/cases.csv',p)}">↓ CSV вибірки</a></div>
 <div class="layout">{side}<section>
 <div class="summary"><span><strong>{count}</strong> {noun(count,"знахідка","знахідки","знахідок")}</span>
-<span><strong>{docs}</strong> {noun(docs,"джерело","джерела","джерел")}</span>
-<span><strong>{targets}</strong> {noun(targets,"згаданий акт","згадані акти","згаданих актів")}</span></div>
+<span><strong>{in_text}</strong> <a href="{link('/',p,rule='text',page=None,group=None)}">у текстах</a></span>
+<span><strong>{count-in_text}</strong> <a href="{link('/',p,rule='repealed',page=None,group=None)}">про втрату чинності</a></span></div>
 <div class="tabs">{tabs}</div>{note}{results or empty('/')}
 <a class="meta" href="/excluded">Які збіги вилучили через помилки розбору →</a></section></div>""")
 
@@ -255,8 +287,19 @@ def detail(db, name):
     r = json.loads(item["evidence"])
     facts = r["current"] or {}
     article = e(r["article"])
+    comparison = facts.get("comparison", {})
+    original = r["rule"] == "repealed"
+    term = comparison.get("term")
+    if original:
+        labels = ("Де знайшли посилання", "На що посилається стаття")
+    elif term:
+        labels = ("Перше визначення", "Друге визначення")
+    else:
+        labels = ("Текст статті", "Позначка про виключення")
     panels = []
-    for side, label in (("source", "Де знайшли посилання"), ("target", "На що посилається стаття")):
+    for side, label in zip(("source", "target"), labels):
+        if side == "target" and not original and not comparison.get("target_line"):
+            continue
         key = r[side+"_id"]
         day = facts.get(side+"_edition")
         doc = db.execute("SELECT * FROM law WHERE id=?", (key,)).fetchone()
@@ -264,34 +307,49 @@ def detail(db, name):
         local = ""
         if doc and day == doc["edition"]:
             loc = ""
-            if side == "source" and facts.get("line"):
-                line = facts["line"]
+            line = facts.get("line") if side == "source" else comparison.get("target_line")
+            if line:
                 if line <= len(doc["body"].splitlines()):
                     loc = f'?line={line}#L{line}'
-            local = f'<a href="/law/{key}{loc}">Читати локально →</a>'
+            read = f"Відкрити рядок {line}" if loc else "Читати локально"
+            local = f'<a href="/law/{key}{loc}">{read} →</a>'
         role = "doc" if side == "source" else "target"
+        excerpt, locator = "", ""
+        if not original and comparison:
+            locnum = article if side == "source" else e(comparison["target_article"])
+            locator = f" · ст. {locnum}"
+            excerpt = f'<blockquote>{highlight(facts) if side == "source" else second_quote(comparison)}</blockquote>'
         panels.append(f"""<div class="card"><div class="eyebrow">{label} · {e(doc['nreg'] if doc else key)}</div>
-<h2>{e(r[side])}</h2><p>{external(url,"Редакція "+when(day))}</p>
+<h2>{e(r[side])}{locator}</h2><p>{external(url,"Редакція "+when(day))}</p>{excerpt}
 <p>{local}</p><a href="/?{role}={key}">Знахідки за цим актом →</a></div>""")
     timeline = []
     for d in reversed(r["history"]):
         note = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", d["note"])
+        prior = d.get("comparison", {}).get("target_quote", "")
         timeline.append(f"""<div class="step"><b>{e(STATUS[d['status']])}</b> · {when(d["on"])}<p>{e(d["reviewer"])}</p>
 <p>{e(note)}</p>
-{external(d["evidence"], "Доказ")}<details><summary>Зафіксований уривок</summary><p>{e(d["quote"])}</p></details></div>""")
+{external(d["evidence"], "Доказ")}<details><summary>Зафіксовані докази</summary><p>{e(d["quote"])}</p><p>{e(prior)}</p></details></div>""")
     raw = ""
     if facts.get("anchor"):
         url = f'https://data.rada.gov.ua/ogd/zak/perv/text/d{r["source_id"]}.htm#{facts["anchor"]}'
         raw = external(url, "Абзац у файлі ВРУ")
-    return page(r["id"], f"""<div class="detail">
-<a href="/">← До реєстру</a><div class="line"><strong class="mono">{e(r['id'])}</strong>{type_link(r)}<span class="tag">{e(r["label"])}</span></div>
-<h1>{e(r["source"])} · ст. {article}</h1>
-<div class="card"><h2>Чому це варто перевірити</h2>
+    title = f'«{e(term)}»' if term else f'{e(r["source"])} · ст. {article}'
+    if original:
+        description = f"""<div class="card"><h2>Чому це варто перевірити</h2>
 {explanation(db, r)}
 <blockquote>{highlight(facts)}</blockquote>
 {classification(r)}
-<p>{raw}</p><p class="meta">Дата редакції стосується всього документа. Вона не вказує, коли додали посилання. Історичні згадки й перехідні правила можуть пояснювати його наявність.</p></div>
-<div class="twins">{''.join(panels)}</div>
+<p>{raw}</p><p class="meta">Дата редакції стосується всього документа. Вона не вказує, коли додали посилання. Історичні згадки й перехідні правила можуть пояснювати його наявність.</p></div>"""
+    else:
+        summary = comparison.get("summary", "Поточного збігу немає. Попередні докази збережено в журналі.")
+        note = ("Однаковий термін може мати різне значення для цілей різних законів." if term else
+                "Перевірка спирається на текстовий витяг ВРУ. Чинність конкретної норми потребує окремої оцінки.")
+        description = f'<div class="card"><h2>Що відрізняється</h2><p>{e(summary)}</p><p class="meta">{note}</p></div>'
+    paired = "twins" if len(panels) == 2 else ""
+    return page(r["id"], f"""<div class="detail">
+<a href="/">← До реєстру</a><div class="line"><strong class="mono">{e(r['id'])}</strong>{type_link(r)}<span class="tag">{e(r["label"])}</span></div>
+<h1>{title}</h1>{description}
+<div class="{paired}">{''.join(panels)}</div>
 <div class="card"><h2>Журнал справи</h2>{''.join(timeline) or '<p>Збіг виявлено автоматично. Рішень рецензента поки немає.</p>'}
 <details><summary>Ідентифікатори й контрольні суми</summary>
 <p>Ключ <code>{e(r['key'])}</code></p><p>Джерело · SHA-256 <code>{e(facts.get("source_sha256"))}</code></p>

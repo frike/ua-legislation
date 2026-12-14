@@ -24,6 +24,7 @@ TYPES = {
                   "Уривок описує, як виконують дію, проводять процедуру чи укладають договір."),
     "other": ("Тип не визначено",
               "Для автоматичного визначення ролі посилання бракує однозначного формулювання."),
+    "none": ("Без посилання", "Порівнюються формулювання в самих текстах."),
 }
 
 NUMBERED = re.compile(
@@ -88,6 +89,8 @@ def add_namesakes(cases, acts):
         if doc["status"] == 5:
             titles[comparable(doc["title"])].append(doc)
     for case in cases:
+        if case.get("rule", "repealed") != "repealed":
+            continue
         target = acts.get(case["target_id"])
         if not target:
             continue

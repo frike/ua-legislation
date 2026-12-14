@@ -121,6 +121,7 @@ td:not(:first-child):before{content:attr(data-label);font-size:12px;color:var(--
 <div class="flex"><fieldset>
 <input type="search" id="search" placeholder="Назва, номер або дата…" aria-label="Пошук у таблиці">
 <select id="filter" aria-label="Група рядків"></select>
+<select id="rule" aria-label="Що виявлено"></select>
 <select id="category" aria-label="Тип посилання"></select>
 <select id="namesake" aria-label="Однойменні акти"><option value="">Усі назви</option>
 <option value="yes">Є однойменний чинний акт</option>
@@ -203,6 +204,9 @@ const graph=db.graph;
 const decisions={confirmed:"Підтверджено",needs_review:"Відкрито для перевірки",dismissed:"Відхилено",resolved:"Усунено"};
 const countState=(...statuses)=>db.cases.filter(r=>statuses.includes(r.status)).length;
 const categories=new Map(db.cases.map(r=>[r.category,r.category_label]));
+const rules=new Map(db.cases.map(r=>[r.rule,r.rule_label]));
+$("rule").replaceChildren(new Option("Усі типи знахідок",""),new Option("Проблеми в тексті","text"),
+  ...[...rules].map(([key,title])=>new Option(title+" · "+db.cases.filter(r=>r.rule===key).length,key)));
 $("category").replaceChildren(new Option("Усі типи посилань",""),...[...categories].map(([key,title])=>
   new Option(title+" · "+db.cases.filter(r=>r.category===key).length,key)));
 function evidence(r){
@@ -214,6 +218,16 @@ function evidence(r){
     '</strong> · '+esc(e.reviewer)+'</p><p>'+esc(e.note.replace(/\[([^\]]+)\]\([^)]+\)/g,"$1"))+
     '</p><p class="small">'+href(e.source_url,"Джерело · "+day(e.source_edition))+" · "+
     href(e.target_url,"Пов’язаний акт · "+day(e.target_edition))+'</p>').join("");
+  if(r.rule!=="repealed"){
+    const quote=(text,ref)=>'<blockquote>'+(ref?esc(text).replace(esc(ref),()=>'<mark>'+esc(ref)+'</mark>'):esc(text))+'</blockquote>';
+    return '<div class="flex"><h2>'+esc(r.rule_label)+(r.term?' · «'+esc(r.term)+'»':'')+'</h2>'+tag(r.label)+'</div>'+
+      '<p>'+esc(r.summary||"Поточного збігу немає.")+'</p>'+
+      '<p class="small">'+esc(r.id)+' · '+href(r.source, r.title+" · ст. "+r.article+" · "+day(r.source_edition)+" ↗")+'</p>'+
+      (r.quote?quote(r.quote,r.reference):"")+
+      (r.target_quote?'<p class="small">'+href(r.target_url,r.target+' · ст. '+r.target_article+' · '+day(r.target_edition)+' ↗')+
+        '</p>'+quote(r.target_quote,r.target_reference):"")+
+      (previous?'<details><summary>Хронологія справи · '+items.length+'</summary>'+timeline+'</details>':"");
+  }
   return '<div class="flex"><h2>'+title+'</h2>'+tag(r.label)+'</div>'+
     '<p class="small">'+href(r.source,"Джерело · "+day(r.source_edition)+" ↗")+' &nbsp; / &nbsp; '+
     href(r.target_url,r.target+' · '+day(r.target_edition)+' ↗')+'</p>'+
@@ -231,18 +245,19 @@ function evidence(r){
       r.basis.split(" ").map(n=>href("https://data.rada.gov.ua/laws/show/"+encodeURI(n),n+" ↗")).join(", ")+'</p>':"")+
     (previous?'<details><summary>Хронологія справи · '+items.length+'</summary>'+timeline+'</details>':"");
 }
-const inspectButton=r=>'<button class="inspect" data-id="'+esc(r.id)+'">'+esc(r.id)+' · Ст. '+esc(r.article)+' →</button><br>'+esc(r.title)+'<small>'+esc(r.category_label)+'</small>';
+const inspectButton=r=>'<button class="inspect" data-id="'+esc(r.id)+'">'+esc(r.id)+' · Ст. '+esc(r.article)+' →</button><br>'+esc(r.title)+'<small>'+esc(r.rule==="repealed"?r.category_label:r.rule_label)+'</small>';
 const views={
  cases:{
-  title:"Можливі неузгодженості",date:"Текстів · "+fmt(s.primary)+"  /  Джерел · "+s.case_docs+"  /  Пов’язаних актів · "+s.case_targets,
-  lead:"Яка норма містить посилання, що змінилося в іншому акті та чи перевірено наслідки? Виберіть номер справи в таблиці, щоб побачити цитату й історію рішень.",
+  title:"Можливі неузгодженості",date:"Текстів · "+fmt(s.primary)+"  /  Знахідок · "+db.cases.length+"  /  Типів · "+rules.size,
+  lead:"Зіставляємо формулювання у статтях, визначення термінів і посилання на виключені норми чи акти, які втратили чинність. Виберіть знахідку, щоб переглянути докази.",
   metrics:[["На перевірці",countState("needs_review","reopened","absent","untracked"),"Включно з повторною перевіркою"],["Підтверджено",countState("confirmed"),"Є оцінка рецензента"],["Усунено",countState("resolved"),"Є посилання на зміну"],["Відхилено",countState("dismissed"),"Зафіксовано пояснення"]],
   chart:()=>evidence(db.cases[0]),table:"Реєстр справ",
   filters:[["","Усі стани"],["registered","З журналом"],["automatic","Автоматичні"],["open","На перевірці"],["confirmed","Підтверджені"],["resolved","Усунені"],["dismissed","Відхилені"]],
   match:(r,k)=>k==="registered"?r.id.startsWith("UA-"):k==="automatic"?r.id.startsWith("F-"):k==="open"?!["confirmed","resolved","dismissed"].includes(r.status):r.status===k,
-  columns:["Справа й документ","Редакція джерела","Пов’язаний акт","Стан"],
-  row:r=>[inspectButton(r),href(r.source,day(r.source_edition)),href(r.target_url,r.target),tag(r.label,r.status==="resolved"?"green":"")],
-  note:"Перевіряємо конкретні згадки акта, який втратив чинність. Нові дані з будь-якого боку посилання можуть повернути справу на перевірку. Зникнення збігу не закриває її автоматично."
+  columns:["Справа й документ","Редакція джерела","З чим порівнюємо","Стан"],
+  row:r=>[inspectButton(r),href(r.source,day(r.source_edition)),r.rule==="repeated_word"?esc(r.reference):
+    href(r.target_url,r.target+(r.target_article?" · ст. "+r.target_article:"")),tag(r.label,r.status==="resolved"?"green":"")],
+  note:"Різні формулювання можуть мати різну сферу застосування. Усі автоматичні збіги потребують оцінки. Зникнення збігу не закриває справу автоматично."
  },
  unmatched:{
   title:"Карта зв’язків ВРУ",date:"Зв’язки · "+day(c.links.date)+"  /  Картки · "+day(c.catalogue.date),
@@ -328,8 +343,9 @@ function filter(){
   page=0;
   const query=$("search").value.trim().toLowerCase();
   const key=$("filter").value;
-  const category=$("category").value, namesake=$("namesake").value;
-  filtered=db[view].filter(r=>(view!=="cases"||((!category||category===r.category)&&
+  const category=$("category").value, namesake=$("namesake").value, rule=$("rule").value;
+  filtered=db[view].filter(r=>(view!=="cases"||((!rule||(rule==="text"?r.rule!=="repealed":rule===r.rule))&&
+    (!category||category===r.category)&&
     (!namesake||Boolean(r.namesakes)===(namesake==="yes"))))&&(!key||views[view].match(r,key))&&(!query||
     Object.entries(r).some(([field,val])=>!["source","card"].includes(field)&&
       (String(val).toLowerCase().includes(query)||(/^\d{4}-\d\d-\d\d/.test(val)&&day(val.slice(0,10)).includes(query))))));
@@ -351,7 +367,7 @@ function selectView(name){
   if($("daily"))$("daily").onclick=()=>download("daily",db.daily);
   $("head").innerHTML="<tr>"+cfg.columns.map(t=>'<th scope="col">'+t+'</th>').join("")+"</tr>";
   $("filter").replaceChildren(...cfg.filters.map(([k,label])=>new Option(label,k)));
-  for(const field of ["category","namesake"]){
+  for(const field of ["category","namesake","rule"]){
     $(field).hidden=view!=="cases";
     $(field).value="";
   }
@@ -378,6 +394,7 @@ $("next").onclick=()=>{page++;table();$("tableTitle").scrollIntoView({block:"sta
 $("download").onclick=()=>download(view,filtered);
 $("search").oninput=filter;
 $("filter").onchange=filter;
+$("rule").onchange=filter;
 $("category").onchange=filter;
 $("namesake").onchange=filter;
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>selectView(b.dataset.view));

@@ -73,15 +73,18 @@ def register(rows):
         "[Звіти](../reports/README.md)", "",
         "Ідентифікатори F- позначають автоматичні збіги. UA- позначає справи з журналом. "
         "Для пошуку за обома актами й цитатою є [локальний сайт](../docs/SITE.md).", "",
-        "[Розподіл за типами](../reports/README.md#типи-посилань) · "
+        "[Типи знахідок](../reports/README.md#типи-знахідок) · "
+        "[Типи посилань](../reports/README.md#типи-посилань) · "
         "[Виправлення розбору](exclusions.json)", "",
-        "| Справа | Джерело | На що посилається | Тип посилання | Стан |",
+        "| Справа | Джерело | З чим порівнюємо | Тип знахідки | Стан |",
         "| --- | --- | --- | --- | --- |",
     ]
     for row in rows:
         key = row["id"]
+        second = (row["current"] or {}).get("comparison", {}).get("target_article")
+        target = row["target"] if row["source_id"] != row["target_id"] else "Той самий документ"
         lines.append(f"| [{key}](#{key.lower().replace(':', '')}) | {row['source']} · ст. {row['article']} "
-                     f"| {row['target']} | {row['classification']['label']} | {row['label']} |")
+                     f"| {target}{' · ст. ' + second if second else ''} | {row['rule_label']} | {row['label']} |")
     for row in rows:
         facts = row["current"]
         history = row["history"]
@@ -90,7 +93,12 @@ def register(rows):
         kind = row["classification"]
         origin = " за попереднім уривком" if kind["origin"] == "history" else ""
         clue = f" · ознака «{kind['cue']}»" if kind["cue"] else ""
-        lines += [f"Тип посилання{origin} — {kind['label']}{clue}.", ""]
+        lines += [f"**{row['rule_label']}**", ""]
+        if row["rule"] == "repealed":
+            lines += [f"Тип посилання{origin} — {kind['label']}{clue}.", ""]
+        comparison = (facts or {}).get("comparison", {})
+        if comparison:
+            lines += [comparison["summary"], ""]
         if row["namesakes"]:
             links = ", ".join(f"[№ {n['number'] or n['nreg']}](../primary/text/{n['dokid']}.txt)"
                               for n in row["namesakes"])
@@ -103,15 +111,21 @@ def register(rows):
             lines.extend([
                 f"[{row['source']} · ст. {row['article']}](../{filename}{anchor}) · "
                 f"[Редакція {facts['source_edition']}]({facts['source_url']})", "",
-                f"[{row['target']} · редакція {facts['target_edition']}]({facts['target_url']}) · "
-                f"згаданий акт втратив чинність {row['event']}.", "",
             ])
+            if row["event"]:
+                lines += [f"[{row['target']} · редакція {facts['target_edition']}]({facts['target_url']}) · "
+                          f"згаданий акт втратив чинність {row['event']}.", ""]
             if row["basis"]:
                 lines += ["Підстава — " + ", ".join(
                     f"[{law}](https://zakon.rada.gov.ua/laws/show/{quote(law)})"
                     for law in row["basis"]), ""]
             if facts["quote"]:
                 lines.extend([f"> {facts['quote']}", ""])
+            if comparison.get("target_line"):
+                where = f"../primary/text/{row['target_id']}.txt#L{comparison['target_line']}"
+                lines += [f"[{row['target']} · ст. {comparison['target_article']}]({where}) · "
+                          f"[Редакція {facts['target_edition']}]({facts['target_url']})", "",
+                          f"> {comparison['target_quote']}", ""]
         if history:
             lines += [f"[Хронологія та відбитки обох текстів](reviews/{key}.json)", ""]
             for item in history:

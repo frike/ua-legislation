@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .categories import TYPES
 from .editions import source
+from .issues import RULES
 from .mirror import encoded, update
 from .primary import read_index as primary_index
 from .rada import digest
@@ -22,7 +23,8 @@ CHANGE_COLUMNS = ("kind", "nreg", "title", "ed", "edition", "before", "after", "
 FINDING_COLUMNS = ("id", "status", "label", "title", "article", "reference", "source_edition", "target",
                    "target_edition", "event", "matched", "quote", "source", "target_url", "fingerprint",
                    "source_id", "target_id", "basis", "category", "category_label", "category_cue",
-                   "category_origin", "namesakes")
+                   "category_origin", "namesakes", "rule", "rule_label", "source_line", "target_article",
+                   "target_line", "target_quote", "target_reference", "term", "summary")
 
 
 def csv_bytes(rows, fields=None):
@@ -73,6 +75,7 @@ def finding_rows(cases):
     for r in cases:
         facts = r["current"] or {}
         kind = r["classification"]
+        second = facts.get("comparison", {})
         rows.append(dict(id=r["id"], status=r["status"], label=r["label"], title=r["source"],
                          article=r["article"], reference=facts.get("reference", ""),
                          source_edition=facts.get("source_edition", ""),
@@ -82,7 +85,11 @@ def finding_rows(cases):
                          target_url=facts.get("target_url", ""), fingerprint=facts.get("fingerprint", ""),
                          source_id=str(r["source_id"]), target_id=str(r["target_id"]), basis=" ".join(r["basis"]),
                          category=kind["code"], category_label=kind["label"], category_cue=kind["cue"],
-                         category_origin=kind["origin"], namesakes=" ".join(n["nreg"] for n in r["namesakes"])))
+                         category_origin=kind["origin"], namesakes=" ".join(n["nreg"] for n in r["namesakes"]),
+                         rule=r["rule"], rule_label=r["rule_label"], source_line=str(facts.get("line") or ""),
+                         target_article=second.get("target_article", ""), target_line=str(second.get("target_line") or ""),
+                         target_quote=second.get("target_quote", ""), target_reference=second.get("target_reference", ""),
+                         term=second.get("term", ""), summary=second.get("summary", "")))
     return rows
 
 
@@ -178,10 +185,22 @@ def markdown(data, meta, s):
         "Онлайн потрібен для переходу до першоджерел.", "",
         "## Справи за редакціями", "",
         f"У [корпусі](../primary/README.md) {s['primary']:,} первинних актів і {s['primary_links']:,} ".replace(",", " ") +
-        f"явних посилань. Знахідок у реєстрі — {len(data['cases'])}. Джерел — {s['case_docs']}, "
-        f"актів, на які посилаються, — {s['case_targets']}. Для пошуку є [сайт](../docs/SITE.md).", "",
+        f"явних посилань. Знахідок у реєстрі — {len(data['cases'])}. "
+        "Для пошуку є [сайт](../docs/SITE.md).", "",
         "[Реєстр з цитатами та хронологією](../findings/README.md) · [Рядки CSV](data/cases.csv)", "",
-        "### Типи посилань", "",
+        "### Типи знахідок", "",
+        "Уривки показують розбіжності та можливі помилки. Визначення можуть мати різні сфери дії. "
+        "Знахідки потребують перевірки в контексті обох положень.", "",
+        "| Тип | Кількість | Приклад |", "| --- | ---: | --- |",
+    ]
+    for code, (label, _) in RULES.items():
+        items = [r for r in data["cases"] if r["rule"] == code]
+        if items:
+            first = items[0]["id"]
+            lines.append(f"| [{label}](http://127.0.0.1:8765/?rule={code}) | {len(items)} | "
+                         f"[{first}](../findings/README.md#{first.lower()}) |")
+    lines += [
+        "", "### Типи посилань", "",
         "Тип визначено автоматично за одним уривком. У колонці про однойменні акти враховано "
         "інші документи зі статусом «Чинний» у поточному наборі ВРУ. Збіг назв не визначає, "
         "на який саме документ мав посилатися автор.", "",
@@ -189,7 +208,7 @@ def markdown(data, meta, s):
         "| --- | ---: | ---: | ---: |",
     ]
     for kind, group in sorted(groups(data["cases"], "category").items(), key=lambda pair: (-len(pair[1]), pair[0])):
-        later = sum(r["source_edition"] > r["event"] for r in group)
+        later = sum(bool(r["event"]) and r["source_edition"] > r["event"] for r in group)
         same = sum(bool(r["namesakes"]) for r in group)
         lines.append(f"| [{TYPES[kind][0]}](http://127.0.0.1:8765/?category={kind}) | "
                      f"{len(group)} | {later} | {same} |")
@@ -198,13 +217,13 @@ def markdown(data, meta, s):
         "[Ознаки та пріоритет правил](../legislation/categories.py) · "
         "[Виправлення розбору](../findings/exclusions.json)", "",
         "### Справи з журналом", "",
-        "| Справа | Джерело | Стаття | Коли згаданий акт втратив чинність | Стан |", "| --- | --- | --- | --- | --- |",
+        "| Справа | Джерело | Стаття | Тип знахідки | Стан |", "| --- | --- | --- | --- | --- |",
     ]
     for r in data["cases"]:
         if not r["id"].startswith("UA-"):
             continue
         lines.append(f"| {r['id']} | [{r['title']}]({r['source']}) | {r['article']} | "
-                     f"[{r['event']}]({r['target_url']}) | {r['label']} |")
+                     f"[{r['rule_label']}](../findings/README.md#{r['id'].lower()}) | {r['label']} |")
     lines += [
         "", "## Карта зв’язків", "",
         f"Із {graph['document']} карток принаймні один зв’язок мають {graph['connected']}. "

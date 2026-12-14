@@ -19,7 +19,7 @@ class CategoryTests(unittest.TestCase):
             "procedure": "Договір укладається відповідно до ",
             "other": "Згадка ",
         }
-        self.assertEqual(set(examples), set(TYPES))
+        self.assertEqual(set(examples), set(TYPES) - {"none"})
         for expected, prefix in examples.items():
             with self.subTest(expected):
                 code, cue = role(prefix + target, target)

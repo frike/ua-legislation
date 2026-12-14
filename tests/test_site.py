@@ -35,7 +35,7 @@ class SiteTests(unittest.TestCase):
             self.db.execute("DELETE FROM finding")
 
     def test_groups_filters_and_full_csv(self):
-        for by in ("doc", "target", "category"):
+        for by in ("doc", "target", "category", "rule"):
             self.assertEqual(sum(r["n"] for r in library.groups(self.db, {}, by)), len(self.cases))
             self.assertIn('class="group"', site.route(self.db, "/?group=" + by))
         for name, mode in (("queue", ("automatic", "registered")), ("namesake", ("yes", "no")),
@@ -51,7 +51,8 @@ class SiteTests(unittest.TestCase):
                     for row in rows:
                         edition, day = row["source_edition"], row["event"]
                         self.assertEqual(value, "before" if edition < day else "after" if edition > day else "on")
-            self.assertEqual(total, sum(bool(r["current"]) for r in self.cases) if name == "period" else len(self.cases))
+            applicable = sum(bool(r["event"] and r["current"]) for r in self.cases)
+            self.assertEqual(total, applicable if name == "period" else len(self.cases))
         case = self.cases[0]
         params = dict(q=case["id"].lower(), status=case["status"], article=case["article"],
                       doc=case["source_id"], target=case["target_id"])
@@ -93,6 +94,30 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(audit["revision"], page)
                 self.assertIn("#L" + str(old["line"]), page)
                 self.assertEqual(library.counts(self.db, {"q": old["id"]})[0], 0)
+
+    def test_text_problems_have_anchors_on_both_sides_and_no_repeal_date(self):
+        results = list(library.findings(self.db, {"rule": "text"}, export=True))
+        self.assertEqual({r["key"] for r in results}, {r["key"] for r in self.cases if not r["event"]})
+        self.assertEqual(library.counts(self.db, {"rule": "text", "period": "after"})[0], 0)
+        self.assertEqual(library.counts(self.db, {"rule": "unknown"})[0], 0)
+        for r in results:
+            facts = r["current"] or {}
+            self.assertFalse(r["event"] or r["basis"] or r["namesakes"])
+            if not facts.get("matched"):
+                continue
+            page = site.route(self.db, "/case/" + r["id"])
+            self.assertIn(r["rule_label"], page)
+            self.assertNotIn("втратив чинність", page)
+            self.assertIn(f'#L{facts["line"]}', page)
+            other = facts["comparison"]
+            if r["rule"] == "repeated_word":
+                self.assertFalse(other["target_line"])
+                continue
+            self.assertIn(f'#L{other["target_line"]}', page)
+            self.assertIn(other["target_reference"], other["target_quote"])
+            body = self.db.execute("SELECT body FROM law WHERE id=?", (r["target_id"],)).fetchone()[0]
+            self.assertEqual(body.splitlines()[other["target_line"]-1], other["target_quote"])
+            self.assertEqual(library.counts(self.db, {"q": r["id"], "article": other["target_article"]})[0], 1)
 
     def test_plain_language_dates_and_permalinks(self):
         detail = site.route(self.db, "/case/UA-0005")

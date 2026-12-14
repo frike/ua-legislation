@@ -7,11 +7,12 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .categories import TYPES
+from .issues import RULES
 from .primary import ROOT, content, read_index
 from .rada import digest
 
 DB = Path(".cache/library.sqlite3")
-VERSION = 2
+VERSION = 3
 SCHEMA = """
 CREATE TABLE build(version INTEGER, fingerprint TEXT);
 CREATE TABLE law(id INTEGER PRIMARY KEY, nreg TEXT NOT NULL UNIQUE, number TEXT, title TEXT NOT NULL,
@@ -21,7 +22,7 @@ CREATE VIRTUAL TABLE fulltext USING fts5(title, body, nreg, number, content='law
 CREATE TABLE citation(doc INTEGER, line INTEGER, anchor TEXT, target_nreg TEXT, label TEXT);
 CREATE TABLE finding(id TEXT PRIMARY KEY, key TEXT UNIQUE, slug TEXT UNIQUE, doc INTEGER, target INTEGER,
     article TEXT, status TEXT, event TEXT, edition TEXT, registered INTEGER, search TEXT, evidence TEXT,
-    category TEXT NOT NULL, cue TEXT, namesakes INTEGER NOT NULL);
+    category TEXT NOT NULL, cue TEXT, namesakes INTEGER NOT NULL, rule TEXT NOT NULL, target_article TEXT);
 CREATE TABLE exclusion(id TEXT PRIMARY KEY, revision TEXT NOT NULL, evidence TEXT NOT NULL);
 CREATE TABLE decision(finding TEXT, seq INTEGER, reviewed_on TEXT, status TEXT,
     reviewer TEXT, note TEXT, evidence TEXT, PRIMARY KEY(finding,seq));
@@ -30,9 +31,12 @@ CREATE INDEX incoming ON citation(target_nreg,doc);
 CREATE INDEX findings_by_doc ON finding(doc,article);
 CREATE INDEX findings_by_target ON finding(target,event);
 CREATE INDEX findings_by_category ON finding(category,namesakes);
+CREATE INDEX findings_by_rule ON finding(rule,status);
 """
 BASE = """ FROM finding f LEFT JOIN law s ON s.id=f.doc LEFT JOIN law t ON t.id=f.target """
-ORDER = {"case": "f.registered DESC, CASE WHEN f.registered THEN f.id END, f.edition DESC, f.id",
+ORDER = {"issues": "CASE f.rule " + " ".join(f"WHEN '{k}' THEN {i}" for i, k in enumerate(RULES)) +
+                    " END, f.registered DESC, f.edition DESC, f.id",
+         "case": "f.registered DESC, CASE WHEN f.registered THEN f.id END, f.edition DESC, f.id",
          "recent": "f.edition DESC,f.id", "event": "f.event DESC,f.id",
          "article": "CAST(f.article AS INTEGER), f.article, f.id"}
 
@@ -60,20 +64,22 @@ def populate(db, root):
         cases = json.loads((root / "findings/index.json").read_bytes())
         for r in cases:
             facts = r["current"] or {}
+            other = facts.get("comparison", {})
             kind = r["classification"]
             if TYPES[kind["code"]][0] != kind["label"]:
                 raise ValueError(f"Stale category in {r['id']}")
             words = [r["id"], r["key"], r["source"], r["target"], r["article"], r["event"],
-                     facts.get("quote", ""), facts.get("source_edition", ""), kind["label"]]
+                     facts.get("quote", ""), facts.get("source_edition", ""), kind["label"],
+                     r["rule_label"], other.get("summary", ""), other.get("target_quote", "")]
             for key in (r["source_id"], r["target_id"]):
                 if key in rows:
                     words.extend([rows[key]["nreg"], rows[key]["number"]])
             words.extend(item["note"] for item in r["history"])
-            db.execute("INSERT INTO finding VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+            db.execute("INSERT INTO finding VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
                 r["id"], r["key"], "F-" + digest(r["key"].encode())[:10], r["source_id"], r["target_id"],
                 r["article"], r["status"], r["event"], facts.get("source_edition"), int(bool(r["history"])),
                 fold(" ".join(words)), json.dumps(r, ensure_ascii=False),
-                kind["code"], kind["cue"], len(r["namesakes"])))
+                kind["code"], kind["cue"], len(r["namesakes"]), r["rule"], other.get("target_article")))
             for i, decision in enumerate(r["history"], 1):
                 db.execute("INSERT INTO decision VALUES (?,?,?,?,?,?,?)", (
                     r["id"], i, decision["on"], decision["status"], decision["reviewer"],
@@ -123,11 +129,19 @@ def number(value, default=1):
 
 def where(params):
     clauses, values = ["1"], []
-    for name in ("doc", "target", "article", "status", "category"):
+    for name in ("doc", "target", "status", "category"):
         value = params.get(name, "")
         if value:
             clauses.append("f." + name + "=?")
             values.append(value)
+    if params.get("article"):
+        clauses.append("(f.article=? OR f.target_article=?)")
+        values.extend([params["article"]]*2)
+    if params.get("rule") == "text":
+        clauses.append("f.rule != 'repealed'")
+    elif params.get("rule"):
+        clauses.append("f.rule=?")
+        values.append(params["rule"])
     if params.get("namesake") in ("yes", "no"):
         clauses.append("f.namesakes > 0" if params["namesake"] == "yes" else "f.namesakes = 0")
     if params.get("queue") in {"registered", "automatic"}:
@@ -135,7 +149,7 @@ def where(params):
         values.append(int(params["queue"] == "registered"))
     period = {"before": "<", "on": "=", "after": ">", "since": ">="}.get(params.get("period"))
     if period:
-        clauses.append(f"f.edition {period} f.event")
+        clauses.append(f"f.event != '' AND f.edition {period} f.event")
     for term in fold(params.get("q", "")[:240]).split()[:16]:
         clauses.append("instr(f.search,?) > 0")
         values.append(term)
@@ -145,7 +159,7 @@ def where(params):
 def findings(db, params, export=False):
     base, values = where(params)
     page = number(params.get("page", ""))
-    order = ORDER.get(params.get("sort"), ORDER["case"])
+    order = ORDER.get(params.get("sort"), ORDER["issues"])
     sql = "SELECT f.id,f.evidence,s.nreg AS source_nreg,t.nreg AS target_nreg" + base + " ORDER BY " + order
     if not export:
         sql += " LIMIT 12 OFFSET ?"
@@ -162,6 +176,10 @@ def counts(db, params):
 
 def groups(db, params, by):
     base, vals = where(params)
+    if by == "rule":
+        result = dict(db.execute("SELECT f.rule,count(*)" + base + " GROUP BY f.rule", vals))
+        return [dict(id=k, title=title, description=desc, n=result[k])
+                for k, (title, desc) in RULES.items() if k in result]
     if by == "category":
         rows = db.execute("SELECT f.category,count(*) AS n" + base +
                           " GROUP BY f.category ORDER BY n DESC, f.category", vals)

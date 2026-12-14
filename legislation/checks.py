@@ -12,7 +12,7 @@ TRANSITION = re.compile(
     re.IGNORECASE)
 
 
-def body(act):
+def body(act, *, markers=None, titles=None):
     """Return headings and paragraphs before the final or transitional section."""
     article = None
     note = False
@@ -31,6 +31,8 @@ def body(act):
             marked = "*/" not in text
             continue
         if text.startswith("{") or note:
+            if markers is not None and not note and text.endswith("}"):
+                markers.append((line_no, text))
             note = not text.endswith("}")
             continue
         heading = HEADING.match(text)
@@ -44,6 +46,8 @@ def body(act):
         if heading:
             article = heading[1]
             headings.append((article, line_no))
+            if titles is not None:
+                titles[article] = heading[2]
         elif structural:
             article = None
         elif article and text:
@@ -77,11 +81,14 @@ class Finding:
     passage: str
     reference: str
     anchor: str = ""
+    rule: str = "repealed"
+    subject: str = ""
+    comparison: dict | None = None
 
     @property
     def key(self):
-        day = self.target.meta["repealed_on"]
-        return f"repealed:{self.source.key}:{self.article}:{self.target.key}:{day}"
+        token = self.target.meta["repealed_on"] if self.rule == "repealed" else self.subject
+        return f"{self.rule}:{self.source.key}:{self.article}:{self.target.key}:{token}"
 
     @property
     def fingerprint(self):

@@ -7,8 +7,9 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from .categories import add_namesakes, classify
+from .categories import TYPES, add_namesakes, classify
 from .checks import scan
+from .issues import RULES, text_issues
 from .rada import digest, validate_watchlist
 
 STATUS = {
@@ -25,19 +26,33 @@ DECISIONS = ("needs_review", "confirmed", "dismissed", "resolved")
 
 def observation(key, acts, hit):
     kind, src, article, dst, event = key.split(":")
-    if kind != "repealed" or not re.fullmatch(r"\d+(?:-\d+)?", article):
+    if kind not in RULES or not re.fullmatch(r"\d+(?:-\d+)?", article):
         raise ValueError(f"Unknown rule {key}")
-    date.fromisoformat(event)
+    if kind == "repealed":
+        date.fromisoformat(event)
+    elif not event:
+        raise ValueError("Missing subject of comparison")
     a, b = acts[int(src)].meta, acts[int(dst)].meta
     fp = digest("\n".join([key, a["sha256"], b["sha256"]]).encode())
     if hit and (hit.key != key or hit.fingerprint != fp):
         raise ValueError("Current texts and observation disagree")
-    return dict(fingerprint=fp, matched=bool(hit), source_edition=a["edition"],
+    result = dict(fingerprint=fp, matched=bool(hit), source_edition=a["edition"],
                 anchor=hit.anchor if hit else "", storage=a.get("storage", "watch"),
                 target_edition=b["edition"], source_url=a["source"], target_url=b["source"],
                 source_sha256=a["sha256"], target_sha256=b["sha256"],
                 line=hit.line if hit else None, quote=hit.passage if hit else "",
                 reference=hit.reference if hit else "")
+    if hit and hit.comparison:
+        if (hit.source.lines[hit.line-1] != hit.passage or hit.reference not in hit.passage):
+            raise ValueError("Source evidence does not match the cited text")
+        comp = hit.comparison
+        if kind != "repeated_word":
+            line = comp["target_line"]
+            if (not line or not comp["target_reference"] or comp["target_reference"] not in comp["target_quote"]
+                    or hit.target.lines[line-1] != comp["target_quote"]):
+                raise ValueError("Comparison evidence does not match the cited text")
+        result["comparison"] = hit.comparison
+    return result
 
 
 def validate(record):
@@ -112,17 +127,26 @@ def catalogue(root, acts, hits, scope="watch"):
     for key in sorted(set(hits) | records.keys()):
         name, history = records.get(key, ("F-" + digest(key.encode())[:10], []))
         last = history[-1] if history else None
-        _, src, article, dst, event = key.split(":")
+        kind, src, article, dst, subject = key.split(":")
+        event = subject if kind == "repealed" else ""
         a, b = acts.get(int(src)), acts.get(int(dst))
         facts = observation(key, acts, hits.get(key)) if a and b else None
         if facts and facts["matched"] and last and last["matched"] and same_versions(last, facts):
-            if last["quote"] != facts["quote"] or last["line"] != facts["line"]:
+            if (last["quote"] != facts["quote"] or last["line"] != facts["line"]
+                    or any(last.get("comparison", {}).get(k) != facts.get("comparison", {}).get(k)
+                           for k in ("target_line", "target_quote", "target_article"))):
                 raise ValueError(f"Observation disagrees with saved passage for {name}")
         status = state(last, facts)
-        rows.append(dict(id=name, key=key, scope=scope, status=status, label=STATUS[status],
+        if kind == "repealed":
+            category = classify(facts, history)
+        else:
+            code = "provision" if kind.startswith("removed_") else "none"
+            category = dict(code=code, label=TYPES[code][0], cue="", origin="rule")
+        rows.append(dict(id=name, key=key, scope=scope, rule=kind, rule_label=RULES[kind][0],
+                         status=status, label=STATUS[status],
                          article=article, event=event, source_id=int(src), target_id=int(dst),
                          source=a.meta["title"] if a else src, target=b.meta["title"] if b else dst,
-                         basis=b.meta["basis"] if b else [], classification=classify(facts, history),
+                         basis=b.meta["basis"] if b and event else [], classification=category,
                          namesakes=[], current=facts, history=history))
     return sorted(rows, key=lambda row: row["id"])
 
@@ -135,6 +159,7 @@ def combined(root, watch, pilot, hits):
     if not (root / "primary/manifest.json").exists():
         return watched, {}
     acts, matches, outputs = screen(root, watch, pilot)
+    matches.update(text_issues(acts))
     other = catalogue(root, acts, matches, "primary")
     registered = [r for r in watched + other if r["history"]]
     if len(registered) != len({r["key"] for r in registered}):
@@ -148,7 +173,8 @@ def combined(root, watch, pilot, hits):
             if (facts["source_edition"] == hit.source.meta["edition"]
                     and facts["target_edition"] == hit.target.meta["edition"] and facts["matched"]):
                 facts["anchor"] = hit.anchor
-    result = sorted(rows.values(), key=lambda r: (not r["history"], r["source"], r["article"], r["id"]))
+    result = sorted(rows.values(), key=lambda r: (list(RULES).index(r["rule"]), not r["history"],
+                                                  r["source"], r["article"], r["id"]))
     add_namesakes(result, acts)
     if len({r["id"] for r in result}) != len(result):
         raise ValueError("Nonunique finding ID")

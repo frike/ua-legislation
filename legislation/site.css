@@ -58,6 +58,14 @@ label input,label select{font-weight:400}
 .relation{color:var(--green);font-weight:550;margin-top:3px}
 .excerpt,blockquote{background:#f5f8fa;border-left:3px solid #8daac8;border-radius:0 6px 6px 0;padding:11px 15px;margin:14px 0;line-height:1.55}
 .excerpt{font-size:14px}
+.excerpt.second{border-color:#399481;background:#f1f8f6}
+.excerpt.second mark,.twins .card:nth-child(2) mark{background:#bcebdd}
+.filters .more{margin-top:0;padding-top:10px;font-size:14px}
+.filters .more label{margin-top:12px}
+.tabs{column-gap:17px;row-gap:2px}
+.summary span{padding:0 16px}
+.summary a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.twins blockquote{font-size:15px}
 mark{background:#ffebb0;padding:1px;color:inherit}
 .meta,.pager,footer,small{font-size:13px;color:var(--grey)}
 .pager{margin:18px 0}
