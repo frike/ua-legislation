@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from urllib.parse import quote
 
-from .checks import scan
+from .checks import body, scan
 from .rada import Act, digest, normalize
 
 STATUS = {
@@ -54,7 +54,17 @@ def catalogue(acts):
             f"| [{m['edition']}]({m['source']}) | {state} "
             f"| [Метадані]({key}/edition.json) |"
         )
-    return "\n".join(lines) + "\n"
+    lines.extend(["", "## Нумерація, яка потребує звірки з HTML", "",
+                  "Якщо номер статті повторюється або послідовність номерів порушена, "
+                  "перевірка посилань пропускає такі статті. Посилання ведуть до рядків "
+                  "у TXT. Номери в них можуть втратити надрядкові символи.", ""])
+    for key, act in sorted(acts.items()):
+        _, excluded = body(act)
+        if excluded:
+            links = ", ".join(f"[{label} · рядок {line}]({key}/text.txt#L{line})"
+                              for label, line in excluded)
+            lines.append(f"- № {act.meta['number']} — {links}")
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def register(root, hits):

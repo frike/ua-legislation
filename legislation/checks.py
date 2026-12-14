@@ -1,6 +1,7 @@
 """Conservative title-based checks for selected Ukrainian acts."""
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 from .rada import Act, digest
@@ -9,22 +10,50 @@ HEADING = re.compile(r"^Стаття\s+(\d+(?:-\d+)?)\.\s*(.*)")
 TRANSITION = re.compile(r"(прикінцеві|перехідні) положення", re.IGNORECASE)
 
 
-def paragraphs(act):
-    """Yield numbered body paragraphs, excluding editorial and transitional material."""
+def body(act):
+    """Return headings and paragraphs before the final or transitional section."""
     article = None
     note = False
+    headings = []
+    rows = []
     for line_no, line in enumerate(act.lines, 1):
         text = line.strip()
+        if text in ("Президент України", "№ " + act.meta["number"]):
+            break
         if text.startswith("{") or note:
             note = not text.endswith("}")
             continue
         heading = HEADING.match(text)
+        # The rest of the text may quote whole articles of other acts. Those
+        # headings must not restart parsing under the identity of this act.
+        if (TRANSITION.match(text) or (heading and TRANSITION.search(heading[2]))
+                or (text.startswith("Розділ ") and TRANSITION.search(text))):
+            break
         if heading:
-            article = None if TRANSITION.search(heading[2]) else heading[1]
-        elif text.startswith(("Розділ ", "Глава ", "Книга ")) or TRANSITION.match(text):
+            article = heading[1]
+            headings.append((article, line_no))
+        elif text.startswith(("Розділ ", "Глава ", "Книга ")):
             article = None
         elif article and text:
-            yield article, line_no, text
+            rows.append((article, line_no, text))
+
+    # Plain text can collapse 24-1 and 241 to the same label. Never infer
+    # the correct citation from order alone. Surface the exact lines instead.
+    counts = Counter(label for label, _ in headings)
+    ambiguous = {label for label, count in counts.items() if count > 1}
+    next_number = None
+    for label, _ in reversed(headings):
+        number = int(label.split("-")[0])
+        if next_number is not None and number > next_number:
+            ambiguous.add(label)
+        else:
+            next_number = number
+    excluded = [(label, line) for label, line in headings if label in ambiguous]
+    return [row for row in rows if row[0] not in ambiguous], excluded
+
+
+def paragraphs(act):
+    yield from body(act)[0]
 
 
 @dataclass(frozen=True)

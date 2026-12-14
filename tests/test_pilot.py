@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from legislation.__main__ import sync
-from legislation.checks import scan
+from legislation.checks import body, scan
 from legislation.mirror import load_acts, register, render, update
 from legislation.rada import Act, Client, digest, metadata, normalize, validate_watchlist
 
@@ -109,8 +109,16 @@ class ReferenceTests(unittest.TestCase):
             "Стаття 1. Приклад", "{Примітка", CLAUSE, "}",
             "Визнати акт, пов’язаний з Господарським кодексом України, таким, що втратив чинність.",
             "Стаття 17. Прикінцеві та перехідні положення", CLAUSE,
+            "Стаття 602. Цитований акт", CLAUSE,
         ]))
         self.assertFalse(scan({1: source, 2: self.target}, WATCH))
+
+    def test_quarantines_duplicate_and_flattened_article_numbers(self):
+        labels = ["9", "91", "92", "10", "24", "241", "25", "240", "241", "242", "242-1"]
+        source = example(1, "\n".join(f"Стаття {s}. Приклад\n{CLAUSE}" for s in labels))
+        rows, excluded = body(source)
+        self.assertEqual([num for num, _ in excluded], ["91", "92", "241", "241"])
+        self.assertEqual([num for num, _, _ in rows], ["9", "10", "24", "25", "240", "242", "242-1"])
 
     def test_changed_evidence_reopens_decision(self):
         hit, = scan(self.acts, WATCH).values()
