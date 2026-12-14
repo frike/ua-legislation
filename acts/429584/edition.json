@@ -3,12 +3,12 @@
   "nreg": "1556-18",
   "title": "Про вищу освіту",
   "number": "1556-VII",
-  "edition": "2015-07-05",
+  "edition": "2015-08-04",
   "basis": [
-    "425-19"
+    "498-19"
   ],
   "in_force_from": "2014-09-06",
   "repealed_on": null,
-  "source": "https://data.rada.gov.ua/laws/show/1556-18/ed20150705.txt",
-  "sha256": "de71026239e09366c0d55f75d219ff85c8f4d00445095d39309764ea1e3198a1"
+  "source": "https://data.rada.gov.ua/laws/show/1556-18/ed20150804.txt",
+  "sha256": "91943a0e8e522200efb04dbb7e798c4616fd09ce55e1d1721ed162a093a8c84a"
 }
