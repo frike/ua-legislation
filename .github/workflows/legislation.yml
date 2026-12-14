@@ -21,6 +21,8 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest -v
       - run: python3 -m legislation check
+      - run: python3 -m legislation.inventory --check
+      - run: python3 -m legislation.coverage
       - run: python3 -m legislation replay
 
   refresh:
@@ -53,6 +55,7 @@ jobs:
         run: |
           python3 -m legislation sync
           python3 -m legislation check
+          python3 -m legislation.inventory --check
           python3 -m legislation replay
           python3 -m unittest
       - name: Publish only actual changes to the review branch
