@@ -1,0 +1,21 @@
+{
+  "sources": {
+    "cards.json": {
+      "url": "https://data.rada.gov.ua/ogd/zak/perv/cards.json",
+      "sha256": "ca205adafe30cec1a4384760785fd3eda7ec27f73225e73760921d30ee825336"
+    },
+    "texts.json": {
+      "url": "https://data.rada.gov.ua/ogd/zak/perv/texts.json",
+      "sha256": "d7995051c12982401c8acfd5c65806022b3f69ddc3421516edbc8623454e5c40"
+    },
+    "primary-texts.zip": {
+      "url": "https://data.rada.gov.ua/ogd/zak/perv/text/texts.zip",
+      "sha256": "1fec718a0a3813c915d38a0c70ddf59980b33704568f37bf23e04353fa30b869"
+    }
+  },
+  "listed": 2965,
+  "unlisted": 103,
+  "index_sha256": "4a98e4e4ca854850645144e9de76fa6575f5f83dc56db9823515db96bf8de14d",
+  "unlisted_sha256": "7028e0f07942d8c18232562aebee109af3f173745841c0e09f9f1a87d6ed6841",
+  "links": 176496
+}
