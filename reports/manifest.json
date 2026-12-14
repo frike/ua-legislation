@@ -52,13 +52,34 @@
     },
     "unmatched_nreg": 0
   },
+  "primary": {
+    "sources": {
+      "cards.json": {
+        "url": "https://data.rada.gov.ua/ogd/zak/perv/cards.json",
+        "sha256": "ca205adafe30cec1a4384760785fd3eda7ec27f73225e73760921d30ee825336"
+      },
+      "texts.json": {
+        "url": "https://data.rada.gov.ua/ogd/zak/perv/texts.json",
+        "sha256": "d7995051c12982401c8acfd5c65806022b3f69ddc3421516edbc8623454e5c40"
+      },
+      "primary-texts.zip": {
+        "url": "https://data.rada.gov.ua/ogd/zak/perv/text/texts.zip",
+        "sha256": "1fec718a0a3813c915d38a0c70ddf59980b33704568f37bf23e04353fa30b869"
+      }
+    },
+    "listed": 2965,
+    "unlisted": 103,
+    "index_sha256": "4a98e4e4ca854850645144e9de76fa6575f5f83dc56db9823515db96bf8de14d",
+    "unlisted_sha256": "7028e0f07942d8c18232562aebee109af3f173745841c0e09f9f1a87d6ed6841",
+    "links": 176496
+  },
   "tables": {
     "changes": "fc423100aa15cd5b86081f5c330676d7302a8d49253133cd92f6c0f8c751f230",
     "daily": "eef2c2118868b1d75de9dfa21b54b8587314988e47dda7500c35230885574630",
     "archive": "9909f6baa5f5b8f4c601eda9740e92535638b8ed280b06fc444a942aad511ecd",
     "references": "7ddbd3a04f8f49b01b4e18d1ba5197c265fc108f2025d7938d039873884e32ff",
     "editions": "71bcd58432c35055bd2a6357467bf52e1ffcf862201cf18ed5c2f418be7af554",
-    "missing": "bc757dac95c97426f0b39e6e9a7a2002abc037163fa1b7628c036788e4b37880",
-    "cases": "74060f1d2faf479f6425585227cdb6badc62a316e917ce3a06eb7a7b09bb6371"
+    "missing": "682619ad5df9122447072b3494780c32bd8b19140c66f0ae268fcbdcd0fbf5d3",
+    "cases": "47c840adee33c733369bc363bda236c0320d867562e6d3c82907b04fcb4914fb"
   }
 }

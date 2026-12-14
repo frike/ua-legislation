@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .editions import source
 from .mirror import encoded, update
+from .primary import read_index as primary_index
 from .rada import digest
 from .snapshots import build, legacy_dates, pilot
 
@@ -18,7 +19,8 @@ MANIFEST = REPORT / "manifest.json"
 BULK = ("changes", "daily", "archive", "references")
 CHANGE_COLUMNS = ("kind", "nreg", "title", "ed", "edition", "before", "after", "in_previous_index", "source")
 FINDING_COLUMNS = ("id", "status", "label", "title", "article", "reference", "source_edition", "target",
-                   "target_edition", "event", "matched", "quote", "source", "target_url", "fingerprint")
+                   "target_edition", "event", "matched", "quote", "source", "target_url", "fingerprint",
+                   "source_id", "target_id", "basis")
 
 
 def csv_bytes(rows, fields=None):
@@ -38,11 +40,11 @@ def rows_from(data):
     return list(csv.DictReader(io.StringIO(data.decode(), newline="")))
 
 
-def missing(archive, editions, history):
-    """Union of observed gaps, minus dates held by either history."""
+def missing(archive, editions, history, primary=()):
+    """Union of observed gaps, minus dates held by any of the three collections."""
     acts = {}
     absent = {}
-    held = set()
+    held = {(r["nreg"], r["edition"]) for r in primary}
     for row in archive:
         nreg = row["nreg"]
         acts[nreg] = row
@@ -74,7 +76,8 @@ def finding_rows(cases):
                          target=r["target"], target_edition=facts.get("target_edition", ""),
                          event=r["event"], matched=str(facts.get("matched", "")),
                          quote=facts.get("quote", ""), source=facts.get("source_url", ""),
-                         target_url=facts.get("target_url", ""), fingerprint=facts.get("fingerprint", "")))
+                         target_url=facts.get("target_url", ""), fingerprint=facts.get("fingerprint", ""),
+                         source_id=str(r["source_id"]), target_id=str(r["target_id"]), basis=" ".join(r["basis"])))
     return rows
 
 
@@ -93,7 +96,10 @@ def tables(config, cache=None):
                 raise ValueError(f"{name}.csv differs from its manifest")
     payload["editions"] = csv_bytes(pilot(config))
     result = {name: rows_from(data) for name, data in payload.items()}
-    result["missing"] = missing(result["archive"], result["editions"], legacy_dates(config["archive"]))
+    bulk = primary_index()
+    result["missing"] = missing(result["archive"], result["editions"], legacy_dates(config["archive"]),
+                                bulk.values())
+    meta["primary"] = json.loads(Path("primary/manifest.json").read_bytes())
     payload["missing"] = csv_bytes(result["missing"], ["dokid", "nreg", "title", "edition", "listed_by", "source"])
     result["cases"] = finding_rows(json.loads(Path("findings/index.json").read_bytes()))
     payload["cases"] = csv_bytes(result["cases"], FINDING_COLUMNS)
@@ -126,6 +132,9 @@ def totals(tables, meta):
                    != set(benchmark["dokid_by_signal"][signal]) for signal in ("both", "link_only"))):
         raise ValueError("The reference ledger and benchmark disagree")
     return dict(pairs=counts["index"]["pairs"], documents=counts["index"]["documents"],
+                primary=meta["primary"]["listed"], primary_links=meta["primary"]["links"],
+                case_docs=len(groups(tables["cases"], "source_id")),
+                case_targets=len(groups(tables["cases"], "target_id")),
                 missing=len(tables["missing"]), missing_docs=len(groups(tables["missing"], "nreg")),
                 union_docs=len(groups(tables["archive"] + tables["editions"], "nreg")),
                 changed_docs=len(groups(changes, "nreg")), added=len(added),
@@ -163,10 +172,16 @@ def markdown(data, meta, s):
         "Збережіть HTML і відкрийте у браузері. Пошук, фільтри й експорт вибірки працюють без мережі. "
         "Онлайн потрібен для переходу до першоджерел.", "",
         "## Справи за редакціями", "",
+        f"У [корпусі](../primary/README.md) {s['primary']:,} первинних актів і {s['primary_links']:,} ".replace(",", " ") +
+        f"явних посилань. У реєстрі {len(data['cases'])} знахідок. Джерел — {s['case_docs']}, "
+        f"актів, на які посилаються, — {s['case_targets']}. Для пошуку є [сайт](../docs/SITE.md).", "",
         "[Реєстр з цитатами та хронологією](../findings/README.md) · [Рядки CSV](data/cases.csv)", "",
-        "| Справа | Джерело | Стаття | Подія | Стан |", "| --- | --- | --- | --- | --- |",
+        "### Справи з журналом", "",
+        "| Справа | Джерело | Стаття | Коли згаданий акт втратив чинність | Стан |", "| --- | --- | --- | --- | --- |",
     ]
     for r in data["cases"]:
+        if not r["id"].startswith("UA-"):
+            continue
         lines.append(f"| {r['id']} | [{r['title']}]({r['source']}) | {r['article']} | "
                      f"[{r['event']}]({r['target_url']}) | {r['label']} |")
     lines += [
@@ -196,9 +211,9 @@ def markdown(data, meta, s):
     lines += [
         "", "Обидві колонки — розподіл пар з одного, пізнішого файлу за різними датами. "
         "Останній день охоплює лише час до публікації зрізу.", "",
-        "## Яких дат немає в жодній історії Git", "",
-        f"Архів і нове дзеркало разом охоплюють {s['union_docs']} актів. Після вилучення повторів "
-        f"і всіх дат, знайдених хоча б в одній історії, залишилося **{s['missing']}** пар "
+        "## Прогалини в історії вибраних актів", "",
+        f"Для {s['union_docs']} актів архіву та пілоту вилучено повтори й дати, наявні в архіві, "
+        f"дзеркалі TXT або поточному корпусі HTML. Залишилося **{s['missing']}** пар "
         f"«акт і дата» для {s['missing_docs']} актів. [Завантажити окремі дати CSV](data/missing.csv). "
         "Для кожної пари є джерело та адреса для запиту тексту. Доступність файлів не перевіряли.", "",
         "## Архів 2015 року", "",

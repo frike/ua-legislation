@@ -26,13 +26,15 @@ def body(act):
         heading = HEADING.match(text)
         # The rest of the text may quote whole articles of other acts. Those
         # headings must not restart parsing under the identity of this act.
+        structural = text.casefold().startswith(("розділ ", "глава ", "книга ", "частина "))
         if (TRANSITION.match(text) or (heading and TRANSITION.search(heading[2]))
-                or (text.startswith("Розділ ") and TRANSITION.search(text))):
+                or (structural and TRANSITION.search(text))
+                or re.match(r"^(?:додаток|додатки)(?:\s|$)", text, re.I)):
             break
         if heading:
             article = heading[1]
             headings.append((article, line_no))
-        elif text.startswith(("Розділ ", "Глава ", "Книга ")):
+        elif structural:
             article = None
         elif article and text:
             rows.append((article, line_no, text))
@@ -64,6 +66,7 @@ class Finding:
     line: int
     passage: str
     reference: str
+    anchor: str = ""
 
     @property
     def key(self):

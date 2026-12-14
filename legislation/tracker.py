@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 from .analytics import csv_bytes
 from .editions import delta, read_index, summary
 from .mirror import encoded, update
+from .primary import read_index as primary_index
 from .rada import digest
 from .snapshots import read_export
 
@@ -39,8 +40,12 @@ def checked(root):
 def linked_cases(root):
     watch = json.loads((root / "watchlist.json").read_bytes())
     refs = {r["dokid"]: r["nreg"] for r in watch}
+    if (root / "primary/manifest.json").exists():
+        refs.update({key: row["nreg"] for key, row in primary_index(root).items()})
     result = {}
     for case in json.loads((root / "findings/index.json").read_bytes()):
+        for nreg in case.get("basis", []):
+            result.setdefault(nreg, set()).add(case["id"])
         for side in ("source_id", "target_id"):
             if case[side] in refs:
                 result.setdefault(refs[case[side]], set()).add(case["id"])

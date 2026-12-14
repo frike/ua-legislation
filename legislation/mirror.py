@@ -7,7 +7,7 @@ from urllib.parse import quote
 from .checks import body, scan
 from .rada import Act, digest, normalize
 
-from .cases import catalogue as case_rows, STATUS
+from .cases import combined, STATUS
 
 
 def encoded(data):
@@ -50,6 +50,7 @@ def catalogue(acts):
             f"| [Метадані]({key}/edition.json) |"
         )
     lines.extend(["", "## Нумерація, яка потребує звірки з HTML", "",
+                  "[Переглянути результати звірки за рядками](../primary/headings.csv)", "",
                   "Якщо номер статті повторюється або послідовність номерів порушена, "
                   "перевірка посилань пропускає такі статті. Посилання ведуть до рядків "
                   "у TXT. Номери в них можуть втратити надрядкові символи.", ""])
@@ -70,13 +71,15 @@ def register(rows):
         "Відсутність збігу після оновлення не закриває справу.", "",
         "[Дані JSON](index.json) · [Як перевірити й закрити справу](../CONTRIBUTING.md) · "
         "[Звіти](../reports/README.md)", "",
-        "| Справа | Джерело | Стан | Рішень і спостережень |",
-        "| --- | --- | --- | ---: |",
+        "Ідентифікатори F- позначають автоматичні збіги. UA- позначає справи з журналом. "
+        "Для пошуку за обома актами й цитатою є [локальний сайт](../docs/SITE.md).", "",
+        "| Справа | Джерело | На що посилається | Стан |",
+        "| --- | --- | --- | --- |",
     ]
     for row in rows:
         key = row["id"]
         lines.append(f"| [{key}](#{key.lower().replace(':', '')}) | {row['source']} · ст. {row['article']} "
-                     f"| {row['label']} | {len(row['history'])} |")
+                     f"| {row['target']} | {row['label']} |")
     for row in rows:
         facts = row["current"]
         history = row["history"]
@@ -84,11 +87,13 @@ def register(rows):
         lines.extend(["", f"## {key}", "", f"**{row['label']}**", ""])
         if facts:
             anchor = f"#L{facts['line']}" if facts["line"] else ""
+            filename = (f"primary/text/{row['source_id']}.txt" if row["scope"] == "primary"
+                        else f"acts/{row['source_id']}/text.txt")
             lines.extend([
-                f"[{row['source']} · ст. {row['article']}](../acts/{row['source_id']}/text.txt{anchor}) · "
+                f"[{row['source']} · ст. {row['article']}](../{filename}{anchor}) · "
                 f"[Редакція {facts['source_edition']}]({facts['source_url']})", "",
                 f"[{row['target']} · редакція {facts['target_edition']}]({facts['target_url']}) · "
-                f"подія втрати чинності у справі від {row['event']}.", "",
+                f"згаданий акт втратив чинність {row['event']}.", "",
             ])
             if row["basis"]:
                 lines += ["Підстава — " + ", ".join(
@@ -109,7 +114,8 @@ def render(root, acts, watch):
     hits = scan(acts, watch)
     result = {path: data for act in acts.values() for path, data in files(act).items()}
     result[Path("acts/README.md")] = catalogue(acts).encode()
-    cases = case_rows(root, acts, hits)
+    cases, extras = combined(root, watch, acts, hits)
+    result.update(extras)
     result[Path("findings/README.md")] = register(cases).encode()
     result[Path("findings/index.json")] = encoded(cases)
     return result

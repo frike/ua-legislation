@@ -231,6 +231,7 @@ def generate(folder):
                 text, links, codec = extract(raw)
             except ValueError as exc:
                 raise ValueError(f"{name}: {exc}") from exc
+            validate_lines(key, text, links)
             path, sidecar = paths(key)
             files[path] = text
             files[sidecar] = b"".join((json.dumps(x, ensure_ascii=False) + "\n").encode() for x in links)
@@ -272,16 +273,22 @@ def content(root, row):
     return data, [json.loads(l) for l in links.splitlines()]
 
 
+def validate_lines(key, text, links):
+    lines = text.decode().splitlines()
+    if (not lines or any(not 1 <= i <= len(lines) or (anchor and not ANCHOR.fullmatch(anchor))
+                         or not NREG.fullmatch(target) or label not in lines[i-1]
+                         for i, anchor, target, label in links)):
+        raise ValueError(f"Invalid primary text or location in {key}")
+    return len(lines)
+
+
 def check(root):
     rows = read_index(root)
     for row in rows.values():
         text, links = content(root, row)
-        lines = text.decode().splitlines()
-        if (not lines or len(lines) != row["lines"] or len(links) != row["links"]
-                or any(not 1 <= i <= len(lines) or (anchor and not ANCHOR.fullmatch(anchor))
-                       or not NREG.fullmatch(target) or label not in lines[i-1]
-                       for i, anchor, target, label in links)):
-            raise ValueError(f"Invalid primary text or location in {row['dokid']}")
+        count = validate_lines(row["dokid"], text, links)
+        if count != row["lines"] or len(links) != row["links"]:
+            raise ValueError(f"Invalid totals for {row['dokid']}")
     return rows
 
 

@@ -47,7 +47,8 @@ class Client:
         self.cache = cache
         self.offline = offline
         self.last_request = None
-        self.remaining = 180_000_000
+        # Leave room for the daily edition index and three primary exports.
+        self.remaining = 90_000_000
         self.timeout_retries = 2
 
     def read(self, path, mime, parse):

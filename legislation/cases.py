@@ -32,6 +32,7 @@ def observation(key, acts, hit):
     if hit and (hit.key != key or hit.fingerprint != fp):
         raise ValueError("Current texts and observation disagree")
     return dict(fingerprint=fp, matched=bool(hit), source_edition=a["edition"],
+                anchor=hit.anchor if hit else "", storage=a.get("storage", "watch"),
                 target_edition=b["edition"], source_url=a["source"], target_url=b["source"],
                 source_sha256=a["sha256"], target_sha256=b["sha256"],
                 line=hit.line if hit else None, quote=hit.passage if hit else "",
@@ -69,6 +70,8 @@ def validate(record):
 def decide(record, facts, status, note, reviewer, on, evidence=""):
     event = dict(on=on, status=status, note=note, reviewer=reviewer, evidence=evidence, **facts)
     result = dict(key=record["key"], history=[*record.get("history", []), event])
+    if "scope" in record:
+        result["scope"] = record["scope"]
     validate(result)
     return result
 
@@ -91,10 +94,14 @@ def same_versions(left, right):
     return all(left[k] == right[k] for k in ("fingerprint", "source_edition", "target_edition"))
 
 
-def catalogue(root, acts, hits):
+def catalogue(root, acts, hits, scope="watch"):
     records = {}
     for path in sorted((root / "findings/reviews").glob("*.json")):
         record = json.loads(path.read_bytes())
+        if record.get("scope", "watch") not in {"watch", "primary"}:
+            raise ValueError(f"Unknown scope in {path}")
+        if record.get("scope", "watch") != scope:
+            continue
         key = record["key"]
         validate(record)
         if key in records or not re.fullmatch(r"UA-\d{4,}", path.stem):
@@ -102,7 +109,7 @@ def catalogue(root, acts, hits):
         records[key] = (path.stem, record["history"])
     rows = []
     for key in sorted(set(hits) | records.keys()):
-        name, history = records.get(key, (key, []))
+        name, history = records.get(key, ("F-" + digest(key.encode())[:10], []))
         last = history[-1] if history else None
         _, src, article, dst, event = key.split(":")
         a, b = acts.get(int(src)), acts.get(int(dst))
@@ -111,11 +118,38 @@ def catalogue(root, acts, hits):
             if last["quote"] != facts["quote"] or last["line"] != facts["line"]:
                 raise ValueError(f"Observation disagrees with saved passage for {name}")
         status = state(last, facts)
-        rows.append(dict(id=name, key=key, status=status, label=STATUS[status],
+        rows.append(dict(id=name, key=key, scope=scope, status=status, label=STATUS[status],
                          article=article, event=event, source_id=int(src), target_id=int(dst),
                          source=a.meta["title"] if a else src, target=b.meta["title"] if b else dst,
                          basis=b.meta["basis"] if b else [], current=facts, history=history))
     return sorted(rows, key=lambda row: row["id"])
+
+
+def combined(root, watch, pilot, hits):
+    """Keep the original TXT evidence for pilot keys and route new cases by provenance."""
+    from .screen import screen
+
+    watched = catalogue(root, pilot, hits)
+    if not (root / "primary/manifest.json").exists():
+        return watched, {}
+    acts, matches, outputs = screen(root, watch, pilot)
+    other = catalogue(root, acts, matches, "primary")
+    registered = [r for r in watched + other if r["history"]]
+    if len(registered) != len({r["key"] for r in registered}):
+        raise ValueError("Duplicate case key across collections")
+    rows = {r["key"]: r for r in other + watched}
+    rows.update({r["key"]: r for r in registered})
+    for k, item in rows.items():
+        if k in matches and item["scope"] == "watch" and item["current"]:
+            hit = matches[k]
+            facts = item["current"]
+            if (facts["source_edition"] == hit.source.meta["edition"]
+                    and facts["target_edition"] == hit.target.meta["edition"] and facts["matched"]):
+                facts["anchor"] = hit.anchor
+    result = sorted(rows.values(), key=lambda r: (not r["history"], r["source"], r["article"], r["id"]))
+    if len({r["id"] for r in result}) != len(result):
+        raise ValueError("Nonunique finding ID")
+    return result, outputs
 
 
 def main():
@@ -134,20 +168,23 @@ def main():
     root = Path.cwd()
     watch = validate_watchlist(json.loads(Path("watchlist.json").read_bytes()))
     acts = load_acts(root, watch)
-    hits = scan(acts, watch)
+    cases, _ = combined(root, watch, acts, scan(acts, watch))
+    by_key = {r["key"]: r for r in cases}
     path = Path("findings/reviews") / (args.case_id + ".json")
     if path.exists():
         record = json.loads(path.read_bytes())
         if args.key and args.key != record["key"]:
             parser.error("Cannot change a case key")
     else:
-        if not args.key or args.key not in hits:
+        if not args.key or args.key not in by_key or not (by_key[args.key]["current"] or {}).get("matched"):
             parser.error("Opening a case requires a current match")
-        if any(r["key"] == args.key and r["history"] for r in catalogue(root, acts, hits)):
+        if by_key[args.key]["history"]:
             parser.error("A case with this key already exists")
-        record = {"key": args.key}
+        record = {"key": args.key, "scope": by_key[args.key]["scope"]}
     key = record["key"]
-    facts = observation(key, acts, hits.get(key))
+    facts = by_key[key]["current"]
+    if not facts:
+        parser.error("Missing source or target for this case")
     evidence = facts[args.cite + "_url"] if args.cite else ""
     today = datetime.now(ZoneInfo("Europe/Kyiv")).date().isoformat()
     result = decide(record, facts, args.status, args.note, args.reviewer, today, evidence)

@@ -149,7 +149,7 @@ const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll
 const href=(url,label)=>url.startsWith("https://data.rada.gov.ua/")?'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+esc(label)+'</a>':esc(label);
 const tag=(text,color="")=>'<span class="tag '+color+'">'+esc(text)+'</span>';
 const stamp=val=>val?day(val.slice(0,10))+'<br><small>'+esc(val.slice(11))+'</small>':"—";
-const distinct=rows=>new Set(rows.map(r=>r.nreg||r.source||r.src)).size;
+const distinct=rows=>new Set(rows.map(r=>r.nreg||r.source_id||r.source||r.src)).size;
 const doc=r=>href(r.source,r.title||r.nreg)+'<small>'+esc(r.nreg)+' ↗</small>';
 const kind={added:"Нова пара",removed:"Зникла пара",time:"Лише час",date:"Дата оновлення"};
 const status={saved:"Є в Git",gap:"Немає в Git",later:"Пізніша дата",symbolic:"Умовна дата",extra:"Поза карткою"};
@@ -211,19 +211,23 @@ function evidence(r){
     '<p class="small">'+href(r.source,"Джерело · "+day(r.source_edition)+" ↗")+' &nbsp; / &nbsp; '+
     href(r.target_url,r.target+' · '+day(r.target_edition)+' ↗')+'</p>'+
     '<blockquote>'+(r.reference?esc(r.quote).replace(esc(r.reference),()=>'<mark>'+esc(r.reference)+'</mark>'):esc(r.quote||"У поточних даних немає збігу."))+'</blockquote>'+
-    '<p><b>'+day(r.event)+'</b> · У справі зафіксовано втрату чинності акта, на який веде посилання. '+
-    'Перехідні та спеціальні правила можуть впливати на його застосування.</p>'+
+    '<p>Акт «'+esc(r.target)+'» <b>втратив чинність '+day(r.event)+'</b>. '+
+    (r.source_edition?'Редакцію документа з посиланням датовано '+day(r.source_edition)+
+    (r.source_edition<r.event?', до втрати чинності згаданим актом. ':r.source_edition>r.event?', після втрати чинності згаданим актом. ':', у день втрати чинності згаданим актом. '):"")+
+    'Дата редакції всього документа не вказує, коли додали посилання.</p>'+
+    (r.basis?'<p class="small">Підстава втрати чинності за даними ВРУ — '+
+      r.basis.split(" ").map(n=>href("https://data.rada.gov.ua/laws/show/"+encodeURI(n),n+" ↗")).join(", ")+'</p>':"")+
     (previous?'<details><summary>Хронологія справи · '+items.length+'</summary>'+timeline+'</details>':"");
 }
 const inspectButton=r=>'<button class="inspect" data-id="'+esc(r.id)+'">'+esc(r.id)+' · Ст. '+esc(r.article)+' →</button><br>'+esc(r.title);
 const views={
  cases:{
-  title:"Можливі неузгодженості",date:"Справи за редакціями · "+s.watched+" актів у дзеркалі",
+  title:"Можливі неузгодженості",date:"Текстів · "+fmt(s.primary)+"  /  Джерел · "+s.case_docs+"  /  Пов’язаних актів · "+s.case_targets,
   lead:"Яка норма містить посилання, що змінилося в іншому акті та чи перевірено наслідки? Виберіть номер справи в таблиці, щоб побачити цитату й історію рішень.",
   metrics:[["На перевірці",countState("needs_review","reopened","absent","untracked"),"Включно з повторною перевіркою"],["Підтверджено",countState("confirmed"),"Є оцінка рецензента"],["Усунено",countState("resolved"),"Є посилання на зміну"],["Відхилено",countState("dismissed"),"Зафіксовано пояснення"]],
   chart:()=>evidence(db.cases[0]),table:"Реєстр справ",
-  filters:[["","Усі стани"],["open","На перевірці"],["confirmed","Підтверджені"],["resolved","Усунені"],["dismissed","Відхилені"]],
-  match:(r,k)=>k==="open"?!["confirmed","resolved","dismissed"].includes(r.status):r.status===k,
+  filters:[["","Усі стани"],["registered","З журналом"],["automatic","Автоматичні"],["open","На перевірці"],["confirmed","Підтверджені"],["resolved","Усунені"],["dismissed","Відхилені"]],
+  match:(r,k)=>k==="registered"?r.id.startsWith("UA-"):k==="automatic"?r.id.startsWith("F-"):k==="open"?!["confirmed","resolved","dismissed"].includes(r.status):r.status===k,
   columns:["Справа й документ","Редакція джерела","Пов’язаний акт","Стан"],
   row:r=>[inspectButton(r),href(r.source,day(r.source_edition)),href(r.target_url,r.target),tag(r.label,r.status==="resolved"?"green":"")],
   note:"Перевіряємо конкретні згадки акта, який втратив чинність. Нові дані з будь-якого боку посилання можуть повернути справу на перевірку. Зникнення збігу не закриває її автоматично."
@@ -251,8 +255,8 @@ const views={
   note:"У "+s.earlier+" пар позначка часу стала ранішою. Різниця в часі не доводить зміни тексту. Із "+s.added_docs+" документів з новими парами "+s.new_docs+" не було в першому файлі."
  },
  missing:{
-  title:"Яких дат бракує в обох історіях",date:"Архів 2015 + Git · реєстр від "+day(c.index.date),
-  lead:"Один рядок відповідає одному акту й даті редакції. Ми об’єднали переліки відсутніх дат і виключили всі пари, які вже є хоча б в одній історії Git.",
+  title:"Прогалини в історії вибраних актів",date:"Архів 2015 + TXT + HTML · реєстр від "+day(c.index.date),
+  lead:"Для "+s.union_docs+" вибраних актів об’єднано переліки відсутніх дат. Вилучено редакції з архіву, пілоту TXT і поточного корпусу HTML.",
   metrics:[["Відсутні дати",s.missing,"Унікальні пари актів і дат"],["Акти з пропусками",s.missing_docs,"Із "+s.union_docs+" зіставлених актів"],["До 2015 включно",periodCounts[0][1],"За датою редакції"],["Від 2016 року",s.missing-periodCounts[0][1],"За датою редакції"]],
   chart:()=>breakdown("Розподіл відсутніх дат за періодами",periodCounts,"Періоди різні за тривалістю. Показано кількість пар за весь період.",true),
   table:"Дати поза Git",filters:[["","Усі періоди"],...periods],
@@ -314,7 +318,7 @@ function filter(){
   const key=$("filter").value;
   filtered=db[view].filter(r=>(!key||views[view].match(r,key))&&(!query||
     Object.entries(r).some(([field,val])=>!["source","card"].includes(field)&&
-      (val.toLowerCase().includes(query)||(/^\d{4}-\d\d-\d\d/.test(val)&&day(val.slice(0,10)).includes(query))))));
+      (String(val).toLowerCase().includes(query)||(/^\d{4}-\d\d-\d\d/.test(val)&&day(val.slice(0,10)).includes(query))))));
   if(view==="cases")$("chart").innerHTML=evidence(filtered[0]);
   table();
 }
