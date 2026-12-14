@@ -46,7 +46,7 @@ def main():
     else:
         outputs = render(root, load_acts(root, watch), watch)
         changed = update(root, outputs, check=args.command == "check")
-    print(f"{len(watch)} актів · змінено файлів {len(changed)}")
+    print(f"Актів перевірено — {len(watch)} · файлів змінено — {len(changed)}")
     for path in changed:
         print(path)
 

@@ -1,0 +1,49 @@
+name: Можлива неузгодженість
+description: Повідомити про посилання, розбіжність у текстах чи іншу проблему, яка потребує перевірки.
+title: "[Перевірка] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Звірте [вже відомі випадки](https://github.com/frike/ua-legislation/blob/master/findings/README.md).
+        Не додавайте персональних даних. Для повідомлення достатньо описати те, що потребує перевірки.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Що потрібно перевірити?
+      options:
+        - Посилання на акт, який втратив чинність
+        - Посилання на відсутню або перенумеровану норму
+        - Відмінність між нормами, визначеннями чи строками
+        - Застаріле посилання в іншому документі
+        - Інше
+    validations:
+      required: true
+  - type: input
+    id: as_of
+    attributes:
+      label: На яку дату порівнюєте тексти?
+      placeholder: "2025-08-28"
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Де помітили проблему?
+      description: Вкажіть назву, номер акта, статтю, частину та пункт, додайте коротку цитату і посилання на конкретну редакцію.
+    validations:
+      required: true
+  - type: textarea
+    id: target
+    attributes:
+      label: З якою нормою або подією порівнюєте?
+      description: Додайте посилання на іншу редакцію, положення або акт, яким внесено зміну.
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Що саме викликає сумнів?
+      description: Зазначте відомі вам винятки, перехідні положення або інші можливі пояснення.
+    validations:
+      required: true

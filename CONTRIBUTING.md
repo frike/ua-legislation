@@ -2,7 +2,7 @@
 
 ## Знайшли потенційну неузгодженість
 
-Створіть [Issue](https://github.com/frike/ua-legislation/issues/new) або запропонуйте зміни через pull request.
+Створіть [Issue за шаблоном](https://github.com/frike/ua-legislation/issues/new?template=inconsistency.yml) або запропонуйте зміни через pull request.
 
 - Вкажіть обидва акти, номери статей, частин та пунктів і дату, на яку їх порівнюєте.
 - Додайте посилання на конкретні редакції ВРУ та короткі цитати.
