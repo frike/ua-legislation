@@ -24,6 +24,8 @@ jobs:
       - run: python3 -m legislation.inventory --check
       - run: python3 -m legislation.coverage
       - run: python3 -m legislation replay
+      - run: python3 -m legislation.analytics --check
+      - run: python3 -m legislation.tracker check
 
   refresh:
     needs: check
@@ -51,16 +53,29 @@ jobs:
           else
             git switch -c updates/rada
           fi
-      - name: Check official editions and review candidates
+      - name: Save the complete index even if a subsequent text request fails
         run: |
+          python3 -m legislation.tracker refresh
+          python3 -m legislation.tracker check
+          git add -- tracking
+          if ! git diff --cached --quiet; then
+            git diff --cached --check
+            git commit -m "Оновити індекс редакцій ВРУ за $(TZ=Europe/Kyiv date +%F)"
+            git push origin HEAD:refs/heads/updates/rada
+          fi
+      - name: Check official texts and review candidates
+        run: |
+          sleep 8
           python3 -m legislation sync
+          python3 -m legislation.analytics
+          python3 -m legislation.analytics --check
           python3 -m legislation check
           python3 -m legislation.inventory --check
           python3 -m legislation replay
           python3 -m unittest
       - name: Publish only actual changes to the review branch
         run: |
-          git add -- acts findings/README.md
+          git add -- acts findings/README.md findings/index.json reports
           if git diff --cached --quiet; then
             echo "No new changes."
             exit 0

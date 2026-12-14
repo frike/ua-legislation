@@ -1,0 +1,15 @@
+{
+  "source": "https://data.rada.gov.ua/ogd/zak/laws/data/csv/doc-update.zip",
+  "previous_sha256": "cdcc87cbce41ee959c1cd96919674da329ee0a143d4c2f3f7486e8cda852ba25",
+  "export_sha256": "a126e4cf58f876da8742f7f233be4fc6573242cbb9e78acbe436ff5d191c7b70",
+  "index_sha256": "85d973046ced2a27c0aa3f2b0dd8db97b3dd5a210f7342a9355ba6e877e0f11b",
+  "changes_sha256": "492b566f2a56876b7baf4af9c2b3ccb228ac79307d2e3b55a09a78a2f74149f0",
+  "counts": {
+    "pairs": 455462,
+    "documents": 296340,
+    "extended": 260,
+    "symbolic": 513,
+    "latest_modified": "2026-12-13T05:05:09"
+  },
+  "changed_pairs": 877
+}
