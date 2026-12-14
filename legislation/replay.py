@@ -6,6 +6,7 @@ import subprocess
 from datetime import date
 
 from .checks import paragraphs, scan
+from .impact import articles as provision_index
 from .rada import Act, digest
 
 EDUCATION = 429584
@@ -51,9 +52,16 @@ def replay(watch, client=None):
 
     days = ["2015-07-05", "2015-08-04"]
     articles = []
+    indexes = []
     for day in days:
         act = read(EDUCATION, day)
+        indexes.append(provision_index(act.text, act.meta["number"]))
         articles.append([text for article, _, text in paragraphs(act) if article == "31"])
+    before, after = indexes
+    modified = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
+    if "30" not in before or modified != {"31"}:
+        raise ValueError(f"Unexpected provisions changed in the education law: {modified}")
+    print(f"Про вищу освіту · без змін {len(before) - 1} з {len(before)} статей · змінилася ст. 31")
     if articles[0] == articles[1] or "релігійними організаціями" not in "\n".join(articles[1]):
         raise ValueError("Unexpected change to Article 31")
     print("Про вищу освіту · ст. 31")

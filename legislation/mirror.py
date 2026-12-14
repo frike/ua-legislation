@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from .checks import body, scan
+from .impact import LABELS
 from .rada import Act, digest, normalize
 
 from .cases import combined, STATUS
@@ -74,6 +75,7 @@ def register(rows):
         "Ідентифікатори F- позначають автоматичні збіги. UA- позначає справи з журналом. "
         "Для пошуку за обома актами й цитатою є [локальний сайт](../docs/SITE.md).", "",
         "[Типи знахідок](../reports/README.md#типи-знахідок) · "
+        "[Нові й змінені](http://127.0.0.1:8765/?queue=updates) · "
         "[Типи посилань](../reports/README.md#типи-посилань) · "
         "[Виправлення розбору](exclusions.json)", "",
         "| Справа | Джерело | З чим порівнюємо | Тип знахідки | Стан |",
@@ -127,6 +129,8 @@ def register(rows):
                           f"[Редакція {facts['target_edition']}]({facts['target_url']})", "",
                           f"> {comparison['target_quote']}", ""]
         if history:
+            if row.get("review_change") and row["review_change"] != "same":
+                lines += [f"Від останнього запису в журналі · {LABELS[row['review_change']]}.", ""]
             lines += [f"[Хронологія та відбитки обох текстів](reviews/{key}.json)", ""]
             for item in history:
                 lines += [f"- {item['on']} · {STATUS[item['status']]} · {item['note']}"]

@@ -47,9 +47,9 @@ class CaseTests(unittest.TestCase):
         self.assertEqual(len(closed["history"]), 2)
         self.assertEqual(len(self.case["history"]), 1)
 
-    def test_changed_target_and_equal_text_new_edition_need_review(self):
+    def test_equal_text_new_edition_is_quiet_but_inconsistent_hash_needs_review(self):
         updated = {**self.initial, "target_edition": "2026-01-02"}
-        self.assertEqual(state(self.initial, updated), "reopened")
+        self.assertEqual(state(self.case["history"][-1], updated), "needs_review")
         self.assertEqual(state(self.initial, dict(self.initial, fingerprint="changed")), "reopened")
         with self.assertRaises(ValueError):
             decide(self.case, self.initial, "resolved", "No change", "Reviewer", "2026-01-02",

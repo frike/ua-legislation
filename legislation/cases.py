@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 from .categories import TYPES, add_namesakes, classify
 from .checks import scan
+from .impact import QUIET, change, context, same_versions
 from .issues import RULES, text_issues
 from .rada import digest, validate_watchlist
 
@@ -17,7 +18,7 @@ STATUS = {
     "confirmed": "Підтверджено рецензентом",
     "dismissed": "Відхилено з поясненням",
     "resolved": "Усунено",
-    "reopened": "Редакція змінилася, потрібна повторна перевірка",
+    "reopened": "Потрібна повторна перевірка",
     "absent": "Збігу немає, усунення не підтверджено",
     "untracked": "Немає даних для перевірки",
 }
@@ -37,11 +38,12 @@ def observation(key, acts, hit):
     if hit and (hit.key != key or hit.fingerprint != fp):
         raise ValueError("Current texts and observation disagree")
     result = dict(fingerprint=fp, matched=bool(hit), source_edition=a["edition"],
-                anchor=hit.anchor if hit else "", storage=a.get("storage", "watch"),
-                target_edition=b["edition"], source_url=a["source"], target_url=b["source"],
-                source_sha256=a["sha256"], target_sha256=b["sha256"],
-                line=hit.line if hit else None, quote=hit.passage if hit else "",
-                reference=hit.reference if hit else "")
+                  anchor=hit.anchor if hit else "", storage=a.get("storage", "watch"),
+                  target_edition=b["edition"], source_url=a["source"], target_url=b["source"],
+                  source_sha256=a["sha256"], target_sha256=b["sha256"],
+                  context=context(key, acts[int(src)], acts[int(dst)], hit),
+                  line=hit.line if hit else None, quote=hit.passage if hit else "",
+                  reference=hit.reference if hit else "")
     if hit and hit.comparison:
         if (hit.source.lines[hit.line-1] != hit.passage or hit.reference not in hit.passage):
             raise ValueError("Source evidence does not match the cited text")
@@ -96,22 +98,22 @@ def state(last, current):
     if current is None:
         return "untracked"
     if not current["matched"]:
-        if last and last["status"] == "resolved" and same_versions(last, current):
+        if last and last["status"] == "resolved" and change(last, current) in QUIET:
             return "resolved"
         return "absent"
     if not last:
         return "needs_review"
-    if not same_versions(last, current) or not last["matched"]:
+    if change(last, current) not in QUIET:
         return "reopened"
     return last["status"]
 
 
-def same_versions(left, right):
-    return all(left[k] == right[k] for k in ("fingerprint", "source_edition", "target_edition"))
-
-
 def catalogue(root, acts, hits, scope="watch"):
     records = {}
+    # Older, immutable journal entries predate per-provision hashes. Only
+    # attach a saved context for the exact key and both original file hashes.
+    path = root / "findings/legacy-context.json"
+    legacy = json.loads(path.read_bytes()) if path.exists() else {}
     for path in sorted((root / "findings/reviews").glob("*.json")):
         record = json.loads(path.read_bytes())
         if record.get("scope", "watch") not in {"watch", "primary"}:
@@ -127,6 +129,8 @@ def catalogue(root, acts, hits, scope="watch"):
     for key in sorted(set(hits) | records.keys()):
         name, history = records.get(key, ("F-" + digest(key.encode())[:10], []))
         last = history[-1] if history else None
+        if last and "context" not in last and last["fingerprint"] in legacy:
+            last = dict(last, context=legacy[last["fingerprint"]])
         kind, src, article, dst, subject = key.split(":")
         event = subject if kind == "repealed" else ""
         a, b = acts.get(int(src)), acts.get(int(dst))
@@ -143,7 +147,7 @@ def catalogue(root, acts, hits, scope="watch"):
             code = "provision" if kind.startswith("removed_") else "none"
             category = dict(code=code, label=TYPES[code][0], cue="", origin="rule")
         rows.append(dict(id=name, key=key, scope=scope, rule=kind, rule_label=RULES[kind][0],
-                         status=status, label=STATUS[status],
+                         status=status, label=STATUS[status], review_change=change(last, facts) if last else "",
                          article=article, event=event, source_id=int(src), target_id=int(dst),
                          source=a.meta["title"] if a else src, target=b.meta["title"] if b else dst,
                          basis=b.meta["basis"] if b and event else [], classification=category,

@@ -9,11 +9,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from . import library
+from . import changes, library
 from .analytics import FINDING_COLUMNS, csv_bytes, finding_rows
 from .cases import STATUS
 from .categories import TYPES
 from .editions import source
+from .impact import LABELS
 from .issues import RULES
 
 STYLE = Path(__file__).with_name("site.css")
@@ -21,7 +22,7 @@ STATES = {0: "Не визначено", 1: "Втратив чинність", 2:
           4: "Дію відновлено", 5: "Чинний", 6: "Не набрав чинності", 7: "Не застосовується в Україні",
           8: "Частково набрав чинності", 9: "Втратив чинність крім окремих положень"}
 FILTERS = ("doc", "target", "article", "status", "queue", "period", "sort", "q",
-           "group", "page", "state", "fields", "cases", "line", "category", "namesake", "rule")
+           "group", "page", "state", "fields", "cases", "line", "category", "namesake", "rule", "all")
 
 
 def e(value):
@@ -120,6 +121,8 @@ def card(r):
     title = e(r["source"])
     dest = f'/case/{e(r["id"])}'
     badge = '<span class="journal">З журналом</span>' if r["history"] else ""
+    if r.get("delta"):
+        badge += f'<span class="journal">{e(LABELS[r["delta"]])}</span>'
     namesake = '<span class="twin">Є однойменний акт</span>' if r["namesakes"] else ""
     if r["rule"] != "repealed":
         other = facts.get("comparison", {})
@@ -152,6 +155,29 @@ def empty(path):
     return f'<div class="card"><h2>Збігів немає</h2><a href="{path}">Очистити фільтри</a></div>'
 
 
+def comparison_note(db):
+    revision, raw = db.execute("SELECT * FROM comparison").fetchone()
+    if not revision:
+        return ('<div class="card">Бракує попереднього зрізу в історії Git. '
+                '<a href="/">Переглянути весь реєстр →</a></div>')
+    rows = json.loads(raw)
+    quiet = sum(r["change"] == "unrelated" for r in rows)
+    same = sum(r["change"] == "same" for r in rows)
+    gone = [r for r in rows if r["change"] == "gone" and not r["after_source"]]
+    removed = ""
+    if gone:
+        links = "".join(f'<li><a href="https://github.com/frike/ua-legislation/blob/{revision}/'
+                        f'findings/README.md#{e(r["id"].lower())}">{e(r["id"])} · {e(r["source"])} · '
+                        f'ст. {e(r["article"])}</a></li>' for r in gone)
+        removed = (f'<details><summary>Зникли з реєстру · {len(gone)}</summary>'
+                   f'<p>Усунення потребує перевірки.</p><ul>{links}</ul></details>')
+    return f"""<div class="card"><h2>Що змінилося з попереднього зрізу</h2>
+<p>Показано нові знахідки, зміни доказів і випадки, де вплив треба з’ясувати.</p>
+<p class="meta">У всьому реєстрі без змін · {same}. Редакція оновилась, перевірені фрагменти ті самі · {quiet}.</p>
+{removed}<p class="meta">Зріз Git · {e(revision[:10])} · <a href="/changes.csv">Усі зміни у CSV</a>
+ · <a href="/changes.csv?all=1">Звірка всіх ключів</a> · <a href="/">Весь реєстр</a></p></div>"""
+
+
 def registry(db, p):
     count = library.counts(db, p)[0]
     breakdown = library.groups(db, p, "rule")
@@ -173,7 +199,7 @@ def registry(db, p):
     namesake = select("namesake", "Чинний акт з такою самою назвою",
                       [("", "Усі знахідки"), ("yes", "Є в корпусі"), ("no", "У корпусі не знайдено")], p)
     statuses = select("status", "Стан перевірки", [("", "Усі стани"), *STATUS.items()], p)
-    queue = select("queue", "Облік", [("", "Усі знахідки"), ("registered", "З журналом"),
+    queue = select("queue", "Облік", [("", "Усі знахідки"), ("updates", "Нові й змінені"), ("registered", "З журналом"),
                                       ("automatic", "Автоматичні")], p)
     period = select("period", "Дата редакції джерела", [("", "Усі дати"), ("before", "До втрати чинності"),
                     ("on", "У день втрати чинності"), ("after", "Після втрати чинності"),
@@ -203,6 +229,13 @@ def registry(db, p):
     note = ""
     if group == "category" or p.get("category") in TYPES:
         note = '<p class="meta help">Тип визначено автоматично за уривком. Кожну знахідку враховано один раз.</p>'
+    updates = p.get("queue") == "updates"
+    if updates:
+        note = comparison_note(db) + note
+    else:
+        note = '<p class="meta"><a href="/?queue=updates">Лише нові й змінені знахідки →</a></p>' + note
+    if updates and not results and not count:
+        results = '<p class="meta">У цій вибірці немає рядків.</p>'
     return page("Знахідки", f"""
 <div class="hero"><div><h1>Можливі неузгодженості</h1>
 <p>Виключені норми, відмінності у визначеннях, повтори та застарілі посилання.</p></div>
@@ -280,6 +313,28 @@ def exclusions(db, name=None):
 Юридичної оцінки чи рішення про закриття не було.</p>{''.join(cards)}</div>""")
 
 
+def follow_up(r):
+    ref = (r["current"] or {}).get("context")
+    if not ref:
+        return ""
+    article = e(ref["article"])
+    description = {
+        "article": f'Зіставляємо статтю {e(r["article"])} джерела і статтю {article} згаданого акта.',
+        "definition": "Зіставляємо обидва визначення цього терміна й заголовки статей. Зміни інших визначень пропускаємо.",
+        "marker": f'Зіставляємо статтю {e(r["article"])} та позначку про виключення статті {article}.',
+        "part": f'Зіставляємо статті {e(r["article"])} і {article} та позначку про виключення частини.',
+        "single": f'Зіставляємо текст статті {e(r["article"])} з повтором.',
+        "document": (f'Зіставляємо статтю {e(r["article"])} джерела. Однозначно визначити окрему норму '
+                     'пов’язаного акта не вдалося. Зміна його тексту потребує перевірки.'),
+    }[ref["mode"]]
+    decision = r.get("review_change")
+    note = (f'<p><b>Від останнього запису в журналі</b> · {e(LABELS[decision])}</p>'
+            if decision and decision != "same" else "")
+    return (f'{note}<details><summary>Що перевіряємо після оновлення</summary>'
+            f'<p>{description}</p><p class="meta">Також стежимо за чинністю і підставою втрати чинності. '
+            'Сама дата редакції або зсув рядків не змінює рішення.</p></details>')
+
+
 def detail(db, name):
     item = db.execute("SELECT evidence FROM finding WHERE id=? OR slug=?", (name, name)).fetchone()
     if not item:
@@ -307,11 +362,15 @@ def detail(db, name):
         local = ""
         if doc and day == doc["edition"]:
             loc = ""
+            if original and side == "target" and facts.get("context", {}).get("article"):
+                loc = "?article=" + e(facts["context"]["article"])
             line = facts.get("line") if side == "source" else comparison.get("target_line")
             if line:
                 if line <= len(doc["body"].splitlines()):
                     loc = f'?line={line}#L{line}'
-            read = f"Відкрити рядок {line}" if loc else "Читати локально"
+            read = f"Відкрити рядок {line}" if loc.startswith("?line=") else "Читати локально"
+            if loc.startswith("?article="):
+                read = "Відкрити статтю " + e(facts["context"]["article"])
             local = f'<a href="/law/{key}{loc}">{read} →</a>'
         role = "doc" if side == "source" else "target"
         excerpt, locator = "", ""
@@ -350,7 +409,7 @@ def detail(db, name):
 <a href="/">← До реєстру</a><div class="line"><strong class="mono">{e(r['id'])}</strong>{type_link(r)}<span class="tag">{e(r["label"])}</span></div>
 <h1>{title}</h1>{description}
 <div class="{paired}">{''.join(panels)}</div>
-<div class="card"><h2>Журнал справи</h2>{''.join(timeline) or '<p>Збіг виявлено автоматично. Рішень рецензента поки немає.</p>'}
+<div class="card"><h2>Журнал справи</h2>{follow_up(r)}{''.join(timeline) or '<p>Збіг виявлено автоматично. Рішень рецензента поки немає.</p>'}
 <details><summary>Ідентифікатори й контрольні суми</summary>
 <p>Ключ <code>{e(r['key'])}</code></p><p>Джерело · SHA-256 <code>{e(facts.get("source_sha256"))}</code></p>
 <p>Пов’язаний акт · SHA-256 <code>{e(facts.get("target_sha256"))}</code></p></details></div></div>""")
@@ -428,6 +487,12 @@ def route(db, url):
         return law(db, int(match[1]), params)
     if path == "/cases.csv":
         return b"\xef\xbb\xbf" + csv_bytes(finding_rows(library.findings(db, params, True)), FINDING_COLUMNS)
+    if path == "/changes.csv":
+        rev, entries = db.execute("SELECT * FROM comparison").fetchone()
+        if not rev:
+            raise LookupError
+        rows = changes.selected(json.loads(entries), params.get("all") == "1")
+        return b"\xef\xbb\xbf" + changes.export(rows)
     raise LookupError
 
 

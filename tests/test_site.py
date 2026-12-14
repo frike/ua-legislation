@@ -83,6 +83,35 @@ class SiteTests(unittest.TestCase):
             self.assertTrue(all(r["namesakes"] and r["current"]["source_edition"] > r["event"] for r in rows))
         self.assertEqual(library.counts(self.db, dict(category="' OR 1=1"))[0], 0)
 
+    def test_update_view_and_csv_split_changes_by_key(self):
+        revision, raw = self.db.execute("SELECT * FROM comparison").fetchone()
+        view = site.route(self.db, "/?queue=updates")
+        self.assertIn("Лише нові й змінені", site.route(self.db, "/"))
+        if not revision:
+            self.assertIn("Бракує попереднього зрізу", view)
+            return
+        self.assertIn(revision[:10], view)
+        entries = json.loads(raw)
+        active = {r["key"] for r in entries if r["change"] not in {"unrelated", "same"}}
+        results = list(library.findings(self.db, {"queue": "updates"}, export=True))
+        self.assertEqual({r["key"] for r in results}, active & {r["key"] for r in self.cases})
+        for path, expected in (("/changes.csv", active), ("/changes.csv?all=1", {r["key"] for r in entries})):
+            rows = csv.DictReader(io.StringIO(site.route(self.db, path).decode("utf-8-sig")))
+            self.assertEqual({r["key"] for r in rows}, expected)
+        self.assertEqual(len(site.route(self.db, "/cases.csv?queue=updates").splitlines()), len(results) + 1)
+
+    def test_case_explains_which_target_is_checked(self):
+        for case in self.cases:
+            ref = (case["current"] or {}).get("context")
+            if not ref:
+                continue
+            page = site.route(self.db, "/case/" + case["id"])
+            self.assertIn("Що перевіряємо після оновлення", page)
+            if ref["mode"] == "article" and case["scope"] == "primary":
+                self.assertIn(f'/law/{case["target_id"]}?article={ref["article"]}', page)
+            if ref["mode"] == "document":
+                self.assertIn("Однозначно визначити", page)
+
     def test_excluded_permalinks_are_explained_separately(self):
         audit = json.loads(Path("findings/exclusions.json").read_bytes())
         listed = site.route(self.db, "/excluded")
