@@ -1,0 +1,5 @@
+archive/** -text
+acts/**/text.txt text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf
