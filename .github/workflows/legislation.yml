@@ -21,6 +21,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest -v
       - run: python3 -m legislation.primary check
+      - run: python3 -m legislation.regulations check
       - run: python3 -m legislation check
       - run: python3 -m legislation.inventory --check
       - run: python3 -m legislation.coverage
@@ -103,3 +104,15 @@ jobs:
           git diff --cached --check
           git commit -m "Оновити редакції ВРУ за $(TZ=Europe/Kyiv date +%F)"
           git push origin HEAD:refs/heads/updates/rada
+      - name: Refresh the selected public regulations and audit direct references
+        run: |
+          sleep 8
+          python3 -m legislation.regulations refresh
+          python3 -m legislation.regulations check
+          python3 -m legislation.site build
+          git add -- regulations
+          if ! git diff --cached --quiet; then
+            git diff --cached --check
+            git commit -m "Оновити акти інших видавників за $(TZ=Europe/Kyiv date +%F)"
+            git push origin HEAD:refs/heads/updates/rada
+          fi

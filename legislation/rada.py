@@ -5,10 +5,11 @@ import json
 import re
 import time
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
 API = "https://data.rada.gov.ua/laws/"
 MAX_RESPONSE = 12_000_000
@@ -43,12 +44,12 @@ def iso(value):
 class Client:
     """Network mode refreshes both cards and texts, including same-date corrections."""
 
-    def __init__(self, cache: Path, offline=False):
+    def __init__(self, cache: Path, offline=False, *, budget=60_000_000):
         self.cache = cache
         self.offline = offline
         self.last_request = None
-        # Leave room for the daily edition index and three primary exports.
-        self.remaining = 90_000_000
+        # The workflow also allocates 30 MB to other publishers, 87 MB to primary files and 20 MB to the index.
+        self.remaining = budget
         self.timeout_retries = 2
 
     def read(self, path, mime, parse):
@@ -56,7 +57,9 @@ class Client:
         if self.offline:
             return parse(local.read_bytes())
         if self.last_request is not None:
-            time.sleep(max(0, 8 - (time.monotonic() - self.last_request)))
+            hour = datetime.now(ZoneInfo("Europe/Kyiv")).hour
+            interval = 8 if 8 <= hour < 20 else 2
+            time.sleep(max(0, interval - (time.monotonic() - self.last_request)))
         self.last_request = time.monotonic()
         limit = min(MAX_RESPONSE, self.remaining)
         if limit <= 0:

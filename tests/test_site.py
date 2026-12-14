@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urlencode
 
-from legislation import library, site
+from legislation import library, regulations, site
 from legislation.primary import read_index
 
 
@@ -21,6 +21,7 @@ class SiteTests(unittest.TestCase):
         cls.dest = Path(tmp.name) / "index.sqlite3"
         cls.root = Path.cwd()
         cls.index = read_index(cls.root)
+        cls.extra = list(regulations.load(cls.root))
         cls.cases = json.loads(Path("findings/index.json").read_bytes())
         library.build(cls.root, cls.dest)
         cls.db = library.connect(cls.dest)
@@ -28,7 +29,8 @@ class SiteTests(unittest.TestCase):
 
     def test_rebuild_has_all_rows_and_is_read_only(self):
         self.assertTrue(library.current(self.root, self.dest))
-        for table, count in (("law", len(self.index)), ("citation", sum(r["links"] for r in self.index.values())),
+        for table, count in (("law", len(self.index) + len(self.extra)),
+                             ("regulation", len(self.extra)), ("citation", sum(r["links"] for r in self.index.values())),
                              ("finding", len(self.cases)), ("decision", sum(len(r["history"]) for r in self.cases))):
             self.assertEqual(self.db.execute("SELECT count(*) FROM " + table).fetchone()[0], count)
         with self.assertRaises(sqlite3.OperationalError):
@@ -167,6 +169,34 @@ class SiteTests(unittest.TestCase):
             if facts.get("matched") and r["scope"] == "primary":
                 body = self.db.execute("SELECT body FROM law WHERE id=?", (r["source_id"],)).fetchone()[0]
                 self.assertEqual(body.splitlines()[facts["line"]-1], facts["quote"])
+
+    def test_regulation_search_and_linked_passages(self):
+        combined, _ = library.search(self.db, {})
+        self.assertEqual(combined, len(self.index) + len(self.extra))
+        self.assertEqual(library.search(self.db, {"collection": "primary"})[0], len(self.index))
+        q = {"collection": "regulations"}
+        self.assertEqual(library.search(self.db, q)[0], len(self.extra))
+        self.assertEqual(library.search(self.db, dict(q, publisher="2"))[0],
+                         sum(r["orgid"] == 2 for r, _, _ in self.extra))
+        self.assertEqual(library.search(self.db, dict(q, code="yes"))[0], sum(bool(m) for _, _, m in self.extra))
+        self.assertEqual(library.search(self.db, dict(q, code="no"))[0], sum(not m for _, _, m in self.extra))
+        self.assertIn("Господарського кодексу", site.route(self.db, "/laws?collection=regulations"))
+        for row, text, places in self.extra:
+            total, result = library.search(self.db, dict(q, q=row["nreg"]))
+            self.assertEqual((total, result[0]["id"]), (1, row["dokid"]))
+            url = f"/law/{row['dokid']}"
+            page = site.route(self.db, url)
+            self.assertIn(site.e(row["source"]), page)
+            self.assertIn(site.e(row["publisher"]), page)
+            for hit in places:
+                n = hit["line"]
+                self.assertIn(f'?line={n}#L{n}', page)
+                self.assertIn(f'id="L{n}"', site.route(self.db, url + f"?line={n}"))
+                self.assertEqual(hit["quote"], text.splitlines()[n - 1])
+        origin, target, n = self.db.execute(
+            "SELECT doc,target,line FROM regulation_source ORDER BY doc,line LIMIT 1").fetchone()
+        self.assertIn(f'/law/{target}', site.route(self.db, f'/law/{origin}'))
+        self.assertIn(f'/law/{origin}?line={n}', site.route(self.db, f'/law/{target}'))
 
     def test_literal_search_and_bounded_routes(self):
         full, _ = library.search(self.db, {"q": "України"})

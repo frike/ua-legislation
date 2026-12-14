@@ -7,14 +7,15 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import changes
+from . import changes, regulations
 from .categories import TYPES
+from .checks import body as article_body
 from .issues import RULES
 from .primary import ROOT, content, read_index
-from .rada import digest
+from .rada import Act, digest
 
 DB = Path(".cache/library.sqlite3")
-VERSION = 4
+VERSION = 5
 SCHEMA = """
 CREATE TABLE build(version INTEGER, fingerprint TEXT);
 CREATE TABLE comparison(revision TEXT, entries TEXT);
@@ -23,6 +24,12 @@ CREATE TABLE law(id INTEGER PRIMARY KEY, nreg TEXT NOT NULL UNIQUE, number TEXT,
 CREATE VIRTUAL TABLE fulltext USING fts5(title, body, nreg, number, content='law', content_rowid='id',
     tokenize='unicode61 remove_diacritics 0');
 CREATE TABLE citation(doc INTEGER, line INTEGER, anchor TEXT, target_nreg TEXT, label TEXT);
+CREATE TABLE regulation(doc INTEGER PRIMARY KEY, orgid INTEGER, publisher TEXT, mentions INTEGER, source TEXT);
+CREATE TABLE code_mention(doc INTEGER, line INTEGER, phrase TEXT);
+CREATE TABLE regulation_source(doc INTEGER, target INTEGER, article TEXT, line INTEGER, label TEXT);
+CREATE INDEX mentions_by_doc ON code_mention(doc,line);
+CREATE INDEX source_by_doc ON regulation_source(doc,line);
+CREATE INDEX source_by_target ON regulation_source(target,doc);
 CREATE TABLE finding(id TEXT PRIMARY KEY, key TEXT UNIQUE, slug TEXT UNIQUE, doc INTEGER, target INTEGER,
     article TEXT, status TEXT, event TEXT, edition TEXT, registered INTEGER, search TEXT, evidence TEXT,
     category TEXT NOT NULL, cue TEXT, namesakes INTEGER NOT NULL, rule TEXT NOT NULL, target_article TEXT,
@@ -46,12 +53,41 @@ ORDER = {"issues": "CASE f.rule " + " ".join(f"WHEN '{k}' THEN {i}" for i, k in 
 
 
 def fingerprint(root):
-    files = (ROOT / "manifest.json", "findings/index.json", "findings/exclusions.json")
+    files = (ROOT / "manifest.json", "findings/index.json", "findings/exclusions.json",
+             regulations.INDEX, regulations.SELECTION)
     return digest(b"\n".join((root / p).read_bytes() for p in files))
 
 
 def fold(text):
     return text.casefold().replace("’", "'").replace("ʼ", "'")
+
+
+def add_regulations(db, root):
+    for row, text, mentions in regulations.load(root):
+        key = row["dokid"]
+        db.execute("INSERT INTO law VALUES (?,?,?,?,?,?,?,?,?)", (
+            key, row["nreg"], row["number"], row["title"], row["edition"], row["status"],
+            None, row["sha256"], text))
+        db.execute("INSERT INTO regulation VALUES (?,?,?,?,?)", (
+            key, row["orgid"], row["publisher"], len(mentions), row["source"]))
+        db.executemany("INSERT INTO code_mention VALUES (?,?,?)",
+                       ((key, m["line"], m["reference"]) for m in mentions))
+
+    # Compute inbound references from the current source edition, never stale line numbers.
+    links = db.execute("""SELECT c.doc,c.line,c.label,r.doc FROM regulation r
+                          JOIN law t ON t.id=r.doc JOIN citation c ON c.target_nreg=t.nreg
+                          JOIN law s ON s.id=c.doc WHERE s.status=5 AND s.category=1
+                          ORDER BY c.doc,c.line""")
+    previous = None
+    for doc, line, label, target in links:
+        if doc != previous:
+            number, text = db.execute("SELECT number,body FROM law WHERE id=?", (doc,)).fetchone()
+            rows, _ = article_body(Act({"number": number}, text.encode()))
+            locations = {i: article for article, i, p in rows if "{" not in p and "}" not in p}
+            previous = doc
+        if line in locations:
+            db.execute("INSERT INTO regulation_source VALUES (?,?,?,?,?)",
+                       (doc, target, locations[line], line, label))
 
 
 def populate(db, root):
@@ -64,6 +100,7 @@ def populate(db, root):
                 key, row["nreg"], row["number"], row["title"], row["edition"], row["status"],
                 row["perv"], row["text_sha256"], body.decode()))
             db.executemany("INSERT INTO citation VALUES (?,?,?,?,?)", ((key, *link) for link in links))
+        add_regulations(db, root)
         db.execute("INSERT INTO fulltext(fulltext) VALUES('rebuild')")
         cases = json.loads((root / "findings/index.json").read_bytes())
         try:
@@ -210,10 +247,10 @@ def search(db, params):
     tokens = re.findall(r"[^\W_]+", params.get("q", "")[:240])[:16]
     query = " AND ".join('"' + t + '"*' for t in tokens)
     values, conditions = [], []
-    tables = " FROM law l"
+    tables = " FROM law l LEFT JOIN regulation r ON l.id=r.doc"
     order = "l.edition DESC, l.id"
     term = params.get("q", "").strip()
-    if re.fullmatch(r"[\d][\w/-]*[-/][\w/-]+", term):
+    if re.fullmatch(r"[\dVvZz][\w/-]*[-/][\w/-]+", term):
         hits = db.execute("SELECT id FROM law WHERE nreg=? OR number=? OR number=?",
                           (term.casefold(), term, term.upper())).fetchall()
         if hits:
@@ -229,6 +266,13 @@ def search(db, params):
     if params.get("state"):
         conditions.append("l.status=?")
         values.append(params["state"])
+    if params.get("collection") in ("regulations", "primary"):
+        conditions.append("r.doc IS NOT NULL" if params["collection"] == "regulations" else "r.doc IS NULL")
+    if params.get("publisher"):
+        conditions.append("r.orgid=?")
+        values.append(params["publisher"])
+    if params.get("code") in ("yes", "no"):
+        conditions.append("r.mentions>0" if params["code"] == "yes" else "r.mentions=0")
     if params.get("cases") == "yes":
         conditions.append("EXISTS(SELECT 1 FROM finding f WHERE f.doc=l.id OR f.target=l.id)")
     if conditions:
@@ -236,7 +280,7 @@ def search(db, params):
     count = db.execute("SELECT count(*)" + tables, values).fetchone()[0]
     offset = (number(params.get("page", ""))-1)*12
     preview = "snippet(fulltext,1,char(1),char(2),'…',23)" if query else "''"
-    rows = db.execute("SELECT l.id,l.title,l.nreg,l.edition,l.number,l.status," + preview +
+    rows = db.execute("SELECT l.id,l.title,l.nreg,l.edition,l.number,l.status,r.publisher,r.mentions," + preview +
                       " AS snippet, (SELECT count(*) FROM finding f WHERE f.doc=l.id OR f.target=l.id) AS n" +
                       tables + " ORDER BY " + order + " LIMIT 12 OFFSET ?", values + [offset]).fetchall()
     return count, rows

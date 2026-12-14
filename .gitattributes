@@ -10,3 +10,4 @@ reports/index.html text eol=lf linguist-generated=true
 primary/text/*.txt text eol=lf linguist-generated=true
 primary/links/*.jsonl text eol=lf linguist-generated=true
 primary/*.csv text eol=lf linguist-generated=true
+regulations/text/*.txt text eol=lf linguist-generated=true

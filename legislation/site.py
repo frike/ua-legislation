@@ -22,7 +22,8 @@ STATES = {0: "Не визначено", 1: "Втратив чинність", 2:
           4: "Дію відновлено", 5: "Чинний", 6: "Не набрав чинності", 7: "Не застосовується в Україні",
           8: "Частково набрав чинності", 9: "Втратив чинність крім окремих положень"}
 FILTERS = ("doc", "target", "article", "status", "queue", "period", "sort", "q",
-           "group", "page", "state", "fields", "cases", "line", "category", "namesake", "rule", "all")
+           "group", "page", "state", "fields", "cases", "line", "category", "namesake", "rule", "all",
+           "collection", "publisher", "code")
 
 
 def e(value):
@@ -233,7 +234,8 @@ def registry(db, p):
     if updates:
         note = comparison_note(db) + note
     else:
-        note = '<p class="meta"><a href="/?queue=updates">Лише нові й змінені знахідки →</a></p>' + note
+        note = ('<p class="meta"><a href="/?queue=updates">Лише нові й змінені знахідки →</a> · '
+                '<a href="/laws?collection=regulations">Перевірка актів інших видавників →</a></p>') + note
     if updates and not results and not count:
         results = '<p class="meta">У цій вибірці немає рядків.</p>'
     return page("Знахідки", f"""
@@ -421,28 +423,89 @@ def laws(db, p):
     state = select("state", "Стан за карткою", [("", "Усі стани"), *STATES.items()], p)
     related = select("cases", "Зв’язок зі справами", [("", "Усі акти"), ("yes", "Є у знахідках")], p)
     search = box(p, "Фраза, назва або номер…")
+    expanded = p.get("collection") == "regulations" or p.get("publisher") or p.get("code")
+    extra = ""
+    if expanded:
+        orgs = db.execute("SELECT orgid,publisher,count(*) FROM regulation GROUP BY orgid,publisher ORDER BY 3 DESC,2")
+        extra = select("publisher", "Видавник", [("", "Усі видавники"),
+                       *((k, f"{title} · {n}") for k, title, n in orgs)], p)
+        extra += select("code", "Господарський кодекс України",
+                        [("", "Усі акти вибірки"), ("yes", "Назву знайдено"), ("no", "Назви не знайдено")], p)
     items = []
     for row in results:
         snippet = e(row["snippet"]).replace("\x01", "<mark>").replace("\x02", "</mark>")
+        pub = ""
+        summary = f"Знахідок · {row['n']}"
+        if row["publisher"]:
+            pub = f'<p class="meta">{e(row["publisher"])}</p>'
+            summary = "Назви ГКУ не знайдено"
+            if row["mentions"]:
+                line = db.execute("SELECT min(line) FROM code_mention WHERE doc=?", (row["id"],)).fetchone()[0]
+                summary = (f'<a href="/law/{row["id"]}?line={line}#L{line}">'
+                           f'Згадок ГКУ · {row["mentions"]} →</a>')
         items.append(f"""<article class="card">
 <div class="line meta"><b>{e(row['nreg'])}</b> · {when(row['edition'])} <span class="tag">{e(STATES.get(row['status'], '—'))}</span></div>
-<h2><a href="/law/{row['id']}">{e(row['title'])}</a></h2>
-<p>{snippet}</p><div class="line meta"><span>Знахідок · {row['n']}</span>
+<h2><a href="/law/{row['id']}">{e(row['title'])}</a></h2>{pub}
+<p>{snippet}</p><div class="line meta"><span>{summary}</span>
 <a class="push" href="/law/{row['id']}">Читати →</a></div></article>""")
     total = db.execute("SELECT count(*) FROM law").fetchone()[0]
+    amount, matched, mentions = db.execute("SELECT count(*),sum(mentions>0),sum(mentions) FROM regulation").fetchone()
+    group = "regulations" if expanded else p.get("collection", "")
+    tabs = "".join(f'<a href="{link("/laws",{},collection=k)}" class="{"selected" if k == group else ""}">{v}</a>'
+                   for k, v in [("", "Усі тексти"), ("primary", "Первинні акти"),
+                                ("regulations", f"Акти інших видавників · {amount}")])
+    note = ""
+    if expanded:
+        note = f"""<div class="card"><h2>Чи є в тексті згадка Господарського кодексу?</h2>
+<p>У всій вибірці з {amount} актів знайшли {mentions} згадок у
+<a href="/laws?collection=regulations&amp;code=yes">{matched} документах</a>.
+Ще у <a href="/laws?collection=regulations&amp;code=no">{amount-matched} документах</a>
+є зв’язок за даними ВРУ, але повної назви кодексу в текстовому витягу не знайдено.</p>
+<p class="meta">Згадка потребує перевірки в контексті норми. Підрахунок ведемо окремо від реєстру знахідок.</p></div>"""
     return page("Тексти актів", f"""<div class="hero"><div><h1>Тексти актів</h1>
-<p>Пошук у первинних актах ВРУ. Для точного збігу введіть номер, наприклад 675-19.</p></div></div>
+<p>Для точного збігу введіть номер, наприклад 675-19 або v0307874-18.</p></div></div>
+<div class="tabs">{tabs}</div>
 <div class="layout"><aside><form class="filters" action="/laws">
-<div class="line"><h2>Пошук</h2><a class="push" href="/laws">Скинути</a></div>
-{search}{fields}{state}{related}<button>Знайти</button></form></aside>
-<section><div class="summary"><span><strong>{num(count)}</strong> з {num(total)} актів</span></div>
+<input type="hidden" name="collection" value="{e(group)}">
+<div class="line"><h2>Пошук</h2><a class="push" href="{link('/laws',{},collection=group)}">Скинути</a></div>
+{search}{fields}{extra}{state}{"" if expanded else related}<button>Знайти</button></form></aside>
+<section>{note}<div class="summary"><span><strong>{num(count)}</strong> з {num(total)} актів</span></div>
 {''.join(items) or empty('/laws')}{navigation("/laws",p,count)}</section></div>""", "laws")
+
+
+def references(db, key, regulation, lines):
+    if regulation:
+        rows = db.execute("""SELECT DISTINCT l.id,l.title,r.article,r.line FROM regulation_source r
+                             JOIN law l ON l.id=r.doc WHERE r.target=? ORDER BY l.title,r.line""", (key,))
+        heading = "Де на цей акт посилаються закони"
+        links = [f'<li><a href="/law/{doc}?line={line}#L{line}">{e(title)} · ст. {e(article)} · рядок {line}</a></li>'
+                 for doc, title, article, line in rows]
+    else:
+        rows = db.execute("""SELECT DISTINCT l.id,l.title,r.article,r.line FROM regulation_source r
+                             JOIN law l ON l.id=r.target WHERE r.doc=? ORDER BY r.line,l.id""", (key,))
+        heading = "Пов’язані акти інших видавників у вибірці"
+        links = [f'<li><a href="?line={line}#L{line}">Ст. {e(article)} · рядок {line}</a> → '
+                 f'<a href="/law/{doc}">{e(title)}</a></li>' for doc, title, article, line in rows]
+    result = ""
+    if links:
+        result = f'<details class="card"><summary>{heading} · {len(links)}</summary><ul>{"".join(links)}</ul></details>'
+    if not regulation:
+        return result
+    quotes = []
+    for line, label in db.execute("SELECT DISTINCT line,phrase FROM code_mention WHERE doc=? ORDER BY line", (key,)):
+        excerpt = highlight(dict(quote=lines[line-1], reference=label), True)
+        quotes.append(f'<p class="excerpt"><a href="?line={line}#L{line}">Рядок {line} →</a> {excerpt}</p>')
+    title = f'Згадок у тексті · {regulation["mentions"]}' if quotes else "Повної назви в тексті не знайдено"
+    return (f'<div class="card"><h2><a href="/law/119467">Господарський кодекс України</a></h2>'
+            f'<p>{title}</p>{"".join(quotes)}<p class="meta">ВРУ вказує зв’язок між актами. '
+            'Для оцінки можливих розбіжностей потрібно звірити зміст норм.</p></div>' + result)
 
 
 def law(db, key, p):
     row = db.execute("SELECT * FROM law WHERE id=?", (key,)).fetchone()
     if not row:
         raise LookupError
+    regulation = db.execute("SELECT * FROM regulation WHERE doc=?", (key,)).fetchone()
     lines = row["body"].splitlines()
     current = min(library.number(p.get("line", "")), len(lines))
     if re.fullmatch(r"\d+(?:-\d+)?", p.get("article", "")):
@@ -463,11 +526,19 @@ def law(db, key, p):
     jump = f"""<form class="jump"><input name="article" aria-label="Номер статті" placeholder="Номер статті" value="{e(p.get('article'))}"><button>До статті</button></form>"""
     url = source(row["nreg"], row["edition"].replace("-", ""))
     notice = "" if current else '<p>Такого заголовка статті у тексті не знайдено.</p>'
-    return page(row["nreg"], f"""<div class="detail"><a href="/laws">← Тексти актів</a>
+    back = "/laws"
+    info = "Текстовий витяг з HTML Верховної Ради України. Оформлення, зображення та структура таблиць можуть відрізнятися."
+    if regulation:
+        back += "?collection=regulations"
+        jump = ""
+        info = (f'{e(regulation["publisher"])} · {external(regulation["source"], "Текст ВРУ у форматі TXT")}. '
+                'Таблиці, зображення та окремі додатки можуть бути неповними.')
+    return page(row["nreg"], f"""<div class="detail"><a href="{back}">← Тексти актів</a>
 <h1>{e(row["title"])}</h1>
 <p>{e(row["nreg"])} · {external(url, 'Редакція '+when(row["edition"]))} · {e(STATES.get(row["status"]))}</p>
 <div class="line">{' &nbsp; '.join(related)}{jump}</div>
-<p class="meta">Текстовий витяг з HTML Верховної Ради України. Оформлення, зображення та структура таблиць можуть відрізнятися.</p>
+<p class="meta">{info}</p>
+{references(db, key, regulation, lines)}
 {notice}{nav}<article class="card law">{text}</article>{nav}</div>""", "laws")
 
 
