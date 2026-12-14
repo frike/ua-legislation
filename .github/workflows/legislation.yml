@@ -1,0 +1,67 @@
+name: Ukrainian legislation
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 0 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m unittest -v
+      - run: python3 -m legislation check
+      - run: python3 -m legislation replay
+
+  refresh:
+    needs: check
+    if: >-
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency: rada-refresh
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Continue the review branch without rewriting history
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git show-ref --verify --quiet refs/remotes/origin/updates/rada; then
+            git switch -c updates/rada origin/updates/rada
+            git merge --no-edit "origin/$DEFAULT_BRANCH"
+          else
+            git switch -c updates/rada
+          fi
+      - name: Check official editions and review candidates
+        run: |
+          python3 -m legislation sync
+          python3 -m legislation check
+          python3 -m legislation replay
+          python3 -m unittest
+      - name: Publish only actual changes to the review branch
+        run: |
+          git add -- acts findings/README.md
+          if git diff --cached --quiet; then
+            echo "No new changes."
+            exit 0
+          fi
+          git diff --cached --check
+          git commit -m "Оновити редакції ВРУ за $(TZ=Europe/Kyiv date +%F)"
+          git push origin HEAD:refs/heads/updates/rada
