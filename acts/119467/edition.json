@@ -3,12 +3,12 @@
   "nreg": "436-15",
   "title": "Господарський кодекс України",
   "number": "436-IV",
-  "edition": "2025-02-28",
+  "edition": "2025-08-28",
   "basis": [
     "4196-20"
   ],
   "in_force_from": "2004-01-01",
-  "repealed_on": null,
-  "source": "https://data.rada.gov.ua/laws/show/436-15/ed20250228.txt",
-  "sha256": "47d5d002c13d1de5dd562d78c78e9bd568e22469e02d916524afd613823018f5"
+  "repealed_on": "2025-08-28",
+  "source": "https://data.rada.gov.ua/laws/show/436-15/ed20250828.txt",
+  "sha256": "10a905cebe22c33fce53048f044a454077bd31521b0cc858e03bcb7f9b298bec"
 }
