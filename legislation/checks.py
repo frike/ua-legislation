@@ -7,19 +7,29 @@ from dataclasses import dataclass
 from .rada import Act, digest
 
 HEADING = re.compile(r"^Стаття\s+(\d+(?:-\d+)?)\.\s*(.*)")
-TRANSITION = re.compile(r"(прикінцеві|перехідні) положення", re.IGNORECASE)
+TRANSITION = re.compile(
+    r"(?:прикінцеві(?: (?:і|та|й) перехідні)?|перехідні(?: (?:і|та|й) прикінцеві)?) положення\b",
+    re.IGNORECASE)
 
 
 def body(act):
     """Return headings and paragraphs before the final or transitional section."""
     article = None
     note = False
+    marked = False
     headings = []
     rows = []
     for line_no, line in enumerate(act.lines, 1):
         text = line.strip()
         if text in ("Президент України", "№ " + act.meta["number"]):
             break
+        # Some Rada files put a whole provision, even its heading, inside
+        # literal /* ... */ markers. Its text must not inherit the previous article.
+        if marked or "/*" in text:
+            if HEADING.match(text.removeprefix("/*").lstrip()):
+                article = None
+            marked = "*/" not in text
+            continue
         if text.startswith("{") or note:
             note = not text.endswith("}")
             continue

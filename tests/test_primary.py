@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 from legislation import primary
 from legislation.cases import combined, decide
+from legislation.checks import body
 from legislation.rada import Act
 from legislation.screen import resolve_headings, screen
 from legislation.tracker import linked_cases
@@ -134,3 +135,14 @@ class CorpusTests(unittest.TestCase):
         self.assertTrue(all(r["result"] == "different_edition" for r in resolve_headings(plain, other)))
         revised = Act(meta, html.text.replace("Перша".encode(), "Зміна".encode()))
         self.assertEqual(resolve_headings(plain, revised)[0]["result"], "unverified")
+
+    def test_final_sections_and_marked_blocks_do_not_inherit_articles(self):
+        for heading in ("ПРИКІНЦЕВІ ТА ПЕРЕХІДНІ ПОЛОЖЕННЯ", "Перехідні і прикінцеві положення",
+                        "Розділ VIII. ПРИКІНЦЕВІ ПОЛОЖЕННЯ"):
+            text = "\n".join(["Стаття 1. Вступ", "Видимий текст.", "/*Стаття 2. Приклад",
+                              "Прихований текст.", "{Кінець}*/", "Стаття 3. Продовження",
+                              "Ще текст.", heading, "Скасувати попередній акт.",
+                              "Стаття 1. Цитований закон", "Чужий текст."])
+            rows, excluded = body(Act(dict(number="123"), text.encode()))
+            self.assertEqual(rows, [("1", 2, "Видимий текст."), ("3", 7, "Ще текст.")])
+            self.assertEqual(excluded, [])
